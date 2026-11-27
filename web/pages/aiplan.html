@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>برنامه‌ریزی با هوش مصنوعی · زمان خالص</title>
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/plan.css">
+<style>
+section.c{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px;display:grid;gap:10px}
+section.c h2{margin:0;font-size:15px}
+textarea,input[type=date],input[type=number]{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--border);border-radius:9px;padding:6px 10px;width:100%}
+textarea{min-height:110px;resize:vertical}#out,#inp{min-height:180px;direction:ltr;text-align:left;font-size:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row label{display:flex;gap:6px;align-items:center;font-size:13px}.row input[type=number],.row input[type=date]{width:auto}
+.hint{color:var(--muted);font-size:12.5px}
+.err{color:#d9534f;font-size:13px}.warn{color:var(--gold);font-size:13px}.okm{color:#39a242;font-size:13px}
+#prev .d{margin:8px 0 2px;font-weight:700}#prev .t{font-size:13px;padding:2px 0;border-bottom:1px dashed var(--border)}#prev .t i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px}
+</style>
+</head>
+<body>
+<script>window.__ZK=/*__ZK_STATE__*/null;</script>
+<script src="/zk.js"></script>
+<div class="w">
+  <nav><h1>🤖 برنامه‌ریزی با هوش مصنوعی</h1><a href="/plan">🗓 چیدمان</a><a href="/goals">🎯 اهداف</a><a href="/">⏱ تایمر</a></nav>
+
+  <section class="c">
+    <h2>۱) داده و پرامپت را بساز و به هوش مصنوعی بده</h2>
+    <div class="hint">هدف‌های ددلاین‌دار و پیشرفتشان، تسک/رویداد/خواب و بلوک‌های روزهای آینده، ظرفیت هر روز و سابقه‌ی ۱۴ روز اخیرت همراه یک پرامپت آماده در یک متن جمع می‌شود. چیزی از جورنال یا یادداشت‌هایت داخلش نیست. آن را در هر هوش مصنوعی‌ای که فایل برمی‌گرداند (Claude، ChatGPT، ...) بچسبان.</div>
+    <div class="row">
+      <label>از روز <input type="date" id="from"></label>
+      <label>تعداد روز <input type="number" id="days" min="1" max="30" value="7" style="width:70px"></label>
+    </div>
+    <label for="prefs">ترجیحات (اختیاری): ساعت بیداری، ساعت‌هایی که آزاد نیستی، حداکثر کار روزانه، سبک چیدن و ...</label>
+    <textarea id="prefs" placeholder="مثلاً: صبح‌ها ۷ بیدار می‌شم، جمعه‌ها فقط ۴ ساعت کار، بعد از ساعت ۲۲ هیچ تسکی نباشه"></textarea>
+    <div class="row"><button class="p" id="gen">ساختن متن</button><button id="copy">کپی</button><button id="dl">دانلود .md</button><span class="hint" id="info"></span></div>
+    <textarea id="out" spellcheck="false" readonly placeholder="خروجی اینجا می‌آید"></textarea>
+  </section>
+
+  <section class="c">
+    <h2>۲) فایلِ هوش مصنوعی را وارد کن</h2>
+    <div class="row"><input type="file" id="file" accept=".json,.txt,.md,application/json,text/plain"><span class="hint">یا متن JSON را زیر بچسبان</span></div>
+    <textarea id="inp" spellcheck="false" placeholder='{"version":1,"tasks":[...]}'></textarea>
+    <div class="row"><button id="chk">بررسی و پیش‌نمایش</button>
+      <label><input type="checkbox" id="rep" checked> برنامه‌ی هوشمندِ قبلیِ همین روزها (که هنوز شروع نشده) جایگزین شود</label></div>
+    <div id="msgs"></div>
+    <div id="prev"></div>
+    <div class="row"><button class="p" id="apply" disabled>اعمال روی تقویم</button><span id="done" class="okm"></span></div>
+  </section>
+</div>
+<script src="/aiplan.js"></script>
+</body>
+</html>

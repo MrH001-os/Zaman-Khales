@@ -1,0 +1,95 @@
+/* ── تایمر: وضعیت، عدد ساعت و دکمه‌ها ── */
+.top {
+  text-align: center;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+.pill .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--idle);
+}
+.pill.study {
+  color: var(--study);
+  background: var(--study-soft);
+  border-color: transparent;
+}
+.pill.study .dot {
+  background: var(--study);
+}
+.pill.brk {
+  color: var(--brk);
+  background: var(--brk-soft);
+  border-color: transparent;
+}
+.pill.brk .dot {
+  background: var(--brk);
+}
+.clock {
+  font-variant-numeric: tabular-nums;
+  font-size: 54px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin: 14px 0 18px;
+}
+.btnrow {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  max-width: 420px;
+  margin: 0 auto;
+}
+button {
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition:
+    transform 0.15s,
+    opacity 0.15s;
+}
+button:active {
+  transform: scale(0.96);
+}
+button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.b-start {
+  background: var(--study);
+  color: #fff;
+  flex: 1;
+}
+.b-brk {
+  background: var(--brk-soft);
+  color: var(--brk);
+  flex: 1;
+}
+.b-end {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  flex: 1;
+}
+.b-mini {
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+  font-size: 13px;
+}
+

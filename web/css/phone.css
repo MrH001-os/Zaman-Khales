@@ -1,0 +1,8 @@
+body{margin:0;background:#14121c;color:#f1eefb;font-family:Vazirmatn,system-ui,sans-serif;line-height:1.9}
+main{max-width:560px;margin:0 auto;padding:24px 16px}
+.pin{font-size:2.6rem;font-weight:700;letter-spacing:.3em;color:#6fcf97}
+#urls a,#urls span{display:block;font-size:1.15rem;color:#8fb7ff}
+button{font:inherit;padding:8px 18px;border-radius:10px;border:0;background:#6fcf97;color:#111;cursor:pointer}
+button.warn{background:#3a3548;color:#f1eefb;margin-inline-start:10px}
+small{color:#9a94b3}code{direction:ltr}
+[hidden]{display:none!important}

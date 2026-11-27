@@ -1,0 +1,142 @@
+/* ── پاپ‌اپ «همه‌ی کارت‌ها» و سنجاق (دکمه‌اش در منوی دایره‌ای است: dock.css) ── */
+/* دکمه روی ساعتِ بالا-چپ نیفتد */
+.wrap > header { padding-left: 52px; }
+@media (max-width: 999px) { .wrap > header { padding-left: 48px; } }
+
+#zpop .zpbox { max-width: none; width: min(97vw, 1700px); height: min(94vh, 1100px); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; animation: none; }
+.zp-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.zp-head h3 { margin: 0; font-size: 17px; font-weight: 800; }
+.zp-tabs { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 0; }
+.zp-tab { padding: 4px 12px; font-size: 12.5px; border-radius: 99px; background: transparent; color: var(--muted); border: 1px solid var(--border); }
+.zp-tab.on { color: var(--study); border-color: var(--study); }
+.zp-tab small { margin-inline-start: 6px; opacity: .75; }
+.zp-x { width: 34px; height: 34px; padding: 0; border-radius: 10px; background: transparent; color: var(--muted); border: 1px solid var(--border); flex: none; }
+.zp-cap:empty { display: none; }
+.zp-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 2px 4px 10px; overscroll-behavior: contain; }
+.zp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px 12px; align-items: start; }
+.zp-grid .ts-item, .zp-grid .ts-goal { margin-bottom: 0; }
+.zp-sec small { font-weight: 600; opacity: .7; margin-inline-start: 4px; }
+.zp-sec:first-child { margin-top: 2px; }
+
+/* هر کارت یک 📌 دارد که به لبه‌ی بالاش می‌چسبد */
+.zc { position: relative; }
+.zpin { position: absolute; top: -9px; left: 12px; z-index: 2; width: 24px; height: 24px; padding: 0; border-radius: 50%; font-size: 12px; line-height: 1; background: var(--panel); border: 1px solid var(--border); opacity: .55; filter: grayscale(1); transition: opacity .15s, filter .15s; }
+.zc:hover .zpin, .zpin:focus-visible { opacity: 1; filter: none; }
+.zpin.on { opacity: 1; filter: none; border-color: var(--study); }
+.zpin:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* ── خلاصه‌ی امروز: دوباره دو ستونه (با grid، چون column-count وقتی کارت‌های بلند بود ستون دوم رو خالی می‌ذاشت) ── */
+@media (min-width: 1000px) {
+  #todaySum { column-count: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; align-items: start; }
+  #todaySum > * { min-width: 0; }
+  #todaySum > .ts-chips, #todaySum > .ts-prog, #todaySum > .ts-work, #todaySum > .ts-focus,
+  #todaySum > .ts-cap, #todaySum > .ts-sec, #todaySum > .ts-empty { grid-column: 1 / -1; }
+}
+
+/* اطلاعات خلاصه‌ی امروز (چیپ‌ها، پیشرفت، ظرفیت) بالای پاپ‌اپ */
+.zp-cap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.zp-cap > * { margin: 0; }
+.zp-cap .ts-prog { flex: 1 1 260px; max-width: 420px; }
+
+/* ── خروجی روز ── */
+.exbox { max-width: 640px; }
+.ex-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.ex-presets button { flex: 0 0 auto; padding: 6px 12px; font-size: 12px; }
+.ex-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#exOut { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.7; min-height: 220px; resize: vertical; direction: rtl; text-align: right; }
+.ex-info { font-size: 12px; color: var(--muted); margin: 6px 0 2px; }
+
+/* هدر: دکمه‌ها در یک شبکه‌ی مرتب (۴ ستون، دو ردیف، راست‌چین) به‌جای یک ردیف درهم */
+header .spc {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(64px, 1fr));
+  direction: rtl;
+  gap: 5px !important;
+  width: 290px !important;
+  max-width: 290px;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+}
+header .spc button, header .spc a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 4px;
+  font-size: 11.5px;
+  min-height: 30px;
+  text-align: center;
+}
+
+/* ── نوار تایمر: تایمر اصلی دقیقاً وسط کادر ──
+   ایده: دو طرفِ ساعت عرضِ برابر دارن.
+   راست  = گروه‌ها (ستون ۱ و ۲)
+   چپ    = ستون ۴ (خالی، فقط برای تقارن) + دکمه‌ها (ستون ۵)
+   ستون ۱ و ۵ هر دو --tw پهنان، پس ستون‌های ۲ و ۴ (۱fr) با هم مساوی می‌شن و ساعت (ستون ۳) وسط می‌افته.
+   قفل و چشم هم بالای دکمه‌ی استراحت/پایان، توی همون ستونِ ۵ هستن. */
+@media (min-width: 1000px) {
+  .topbar .pad.top {
+    --tw: clamp(130px, 11vw, 176px);
+    grid-template-columns: var(--tw) minmax(0, 1fr) auto minmax(0, 1fr) var(--tw);
+    align-items: center;
+  }
+  .topbar .grp {
+    grid-column: 1 / span 2;
+    grid-row: 1 / span 2;
+  }
+  .topbar .pill {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: center;
+  }
+  .topbar .clock {
+    grid-column: 3;
+    grid-row: 2;
+    justify-self: center;
+  }
+  .topbar #tcard .eyes {
+    grid-column: 5;
+    grid-row: 1;
+    justify-self: center;
+    align-self: end;
+    gap: 6px;
+  }
+  .topbar #tcard .eyes .eye {
+    width: 28px;
+    height: 28px;
+  }
+  .topbar .btnrow {
+    grid-column: 5;
+    grid-row: 2;
+    justify-self: stretch;
+    justify-content: center;
+    align-self: start;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    max-width: none;
+  }
+  .topbar .btnrow button {
+    flex: 1 1 auto;
+    padding: 9px 10px;
+    font-size: 13.5px;
+  }
+}
+
+/* ── نقطه‌ی ازسرگیری («کجا موندی؟») ──
+   یک نوار کم‌ارتفاع زیر تایمر؛ برای هر زیرگروهِ گروهِ انتخاب‌شده آخرین یادداشت. */
+.rsbar { display: grid; gap: 6px; margin: 0 0 10px; position: relative; z-index: 1; }
+.rsbar[hidden] { display: none; }
+.rs-item { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-radius: 14px; background: transparent; border: 1px solid var(--border); border-inline-start: 5px solid var(--c, var(--study)); cursor: pointer; }
+.rs-item:hover { background: color-mix(in srgb, var(--c, var(--study)) 8%, transparent); }
+.rs-item:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.rs-ic { flex: none; font-weight: 800; color: var(--c, var(--study)); }
+.rs-b { flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.7; }
+.rs-sub { font-weight: 800; margin-inline-end: 8px; }
+.rs-sub::after { content: " ·"; color: var(--muted); font-weight: 400; }
+.rs-t { word-break: break-word; }
+.rs-when { flex: none; font-size: 11.5px; color: var(--muted); }
+.rs-x { flex: none; width: 28px; height: 28px; padding: 0; border-radius: 50%; background: transparent; color: var(--muted); border: 1px solid var(--border); font-size: 13px; line-height: 1; }
+.rs-x:hover { color: #39a242; border-color: #39a242; }
+.mbox label small { font-weight: 500; opacity: .8; }
+#rsRow[hidden] { display: none; }

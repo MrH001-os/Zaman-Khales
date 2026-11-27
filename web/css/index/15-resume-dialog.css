@@ -1,0 +1,129 @@
+/* ── پنجره‌ی «این جلسه چی بود؟» ── */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(10, 12, 18, 0.55);
+  backdrop-filter: blur(6px);
+}
+.modal.show {
+  display: flex;
+}
+.mbox {
+  width: 100%;
+  max-width: 470px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 22px;
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.55);
+  animation: up 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.mbox h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 800;
+}
+.msum {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 4px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.msum .dd:first-child {
+  margin-inline-start: 0;
+}
+.mbox label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 14px 0 6px;
+}
+.mbox input,
+.mbox textarea,
+.mbox select {
+  width: 100%;
+  font-family: inherit;
+  font-size: 14.5px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px 12px;
+  resize: vertical;
+}
+.mbox input:focus,
+.mbox textarea:focus,
+.mbox select:focus {
+  outline: 2px solid var(--study);
+  outline-offset: 1px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.chip {
+  padding: 5px 12px;
+  font-size: 12.5px;
+  border-radius: 99px;
+  background: var(--study-soft);
+  color: var(--study);
+}
+.mbtns {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+.mbtns button {
+  flex: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mbox {
+    animation: none !important;
+  }
+}
+@media (min-width: 1000px) {
+  .layout .stat.wide {
+    grid-column: span 2;
+  }
+}
+.dial .ss {
+  stroke: var(--sec);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+.dial .sh,
+.dial .sw {
+  fill: var(--sec);
+}
+
+.dial path.tb,
+.dial path.tbw {
+  stroke-linecap: butt;
+  fill: none;
+}
+.dial path.tbw {
+  filter: drop-shadow(0 0 0.8px currentColor);
+}
+.dial .tg {
+  transition: opacity 0.15s;
+}
+.dial .tg:hover path.tb {
+  opacity: 0.7 !important;
+}
+.legend .gl {
+  margin-inline-end: 5px;
+  font-size: 11px;
+}
+.legend .lgl {
+  vertical-align: middle;
+  margin-inline-end: 5px;
+}

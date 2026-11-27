@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ذهن‌خوان — زمان خالص</title>
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/zehn.css">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="moon" aria-hidden="true"><div class="mx"><div class="my">
+<svg viewBox="0 0 100 100" width="100" height="100">
+<defs>
+<radialGradient id="body" cx=".38" cy=".34" r=".8"><stop offset="0" stop-color="#fffaea"/><stop offset=".6" stop-color="#f0e8cf"/><stop offset="1" stop-color="#d9d0b2"/></radialGradient>
+<radialGradient id="mare"><stop offset="0" stop-color="#a9a18a" stop-opacity=".55"/><stop offset=".65" stop-color="#b3ab94" stop-opacity=".38"/><stop offset="1" stop-color="#b3ab94" stop-opacity="0"/></radialGradient>
+<radialGradient id="cr"><stop offset="0" stop-color="#c9c1a6" stop-opacity=".45"/><stop offset="1" stop-color="#c9c1a6" stop-opacity=".08"/></radialGradient>
+<mask id="lit"><rect width="100" height="100" fill="#000"/><g id="ph"><path d="M50 0A50 50 0 0 1 50 100Z" fill="#fff"/><ellipse id="term" cx="50" cy="50" rx="50" ry="50" fill="#000"/></g></mask>
+</defs>
+<g mask="url(#lit)">
+<circle cx="50" cy="50" r="50" fill="url(#body)"/>
+<ellipse cx="38" cy="32" rx="15" ry="11" fill="url(#mare)"/><ellipse cx="28" cy="50" rx="12" ry="19" fill="url(#mare)"/><ellipse cx="37" cy="56" rx="11" ry="11" fill="url(#mare)"/><ellipse cx="56" cy="38" rx="9" ry="8" fill="url(#mare)"/><ellipse cx="61" cy="53" rx="11" ry="9" fill="url(#mare)"/><ellipse cx="78" cy="37" rx="5.5" ry="5" fill="url(#mare)"/><ellipse cx="43" cy="73" rx="10" ry="7" fill="url(#mare)"/><ellipse cx="24" cy="35" rx="7" ry="8" fill="url(#mare)"/><circle cx="20" cy="62" r="5" fill="url(#cr)" stroke="#b8af95" stroke-opacity=".55" stroke-width=".5"/><path d="M16.5 58.5A5 5 0 0 1 22.0 57.4" fill="none" stroke="#fffdf0" stroke-opacity=".9" stroke-width=".7" stroke-linecap="round"/><circle cx="67" cy="25" r="4.2" fill="url(#cr)" stroke="#b8af95" stroke-opacity=".55" stroke-width=".5"/><path d="M64.1 22.1A4.2 4.2 0 0 1 68.7 21.1" fill="none" stroke="#fffdf0" stroke-opacity=".9" stroke-width=".7" stroke-linecap="round"/><circle cx="71" cy="67" r="6" fill="url(#cr)" stroke="#b8af95" stroke-opacity=".55" stroke-width=".5"/><path d="M66.8 62.8A6 6 0 0 1 73.4 61.5" fill="none" stroke="#fffdf0" stroke-opacity=".9" stroke-width=".7" stroke-linecap="round"/><circle cx="34" cy="82" r="4" fill="url(#cr)" stroke="#b8af95" stroke-opacity=".55" stroke-width=".5"/><path d="M31.2 79.2A4 4 0 0 1 35.6 78.3" fill="none" stroke="#fffdf0" stroke-opacity=".9" stroke-width=".7" stroke-linecap="round"/><circle cx="52" cy="17" r="3.2" fill="url(#cr)" stroke="#b8af95" stroke-opacity=".55" stroke-width=".5"/><path d="M49.8 14.8A3.2 3.2 0 0 1 53.3 14.1" fill="none" stroke="#fffdf0" stroke-opacity=".9" stroke-width=".7" stroke-linecap="round"/><circle cx="83" cy="55" r="3.4" fill="url(#cr)" stroke="#b8af95" stroke-opacity=".55" stroke-width=".5"/><path d="M80.6 52.6A3.4 3.4 0 0 1 84.4 51.9" fill="none" stroke="#fffdf0" stroke-opacity=".9" stroke-width=".7" stroke-linecap="round"/><circle cx="15" cy="46" r="3.2" fill="url(#cr)" stroke="#b8af95" stroke-opacity=".55" stroke-width=".5"/><path d="M12.8 43.8A3.2 3.2 0 0 1 16.3 43.1" fill="none" stroke="#fffdf0" stroke-opacity=".9" stroke-width=".7" stroke-linecap="round"/><circle cx="61" cy="81" r="4.2" fill="url(#cr)" stroke="#b8af95" stroke-opacity=".55" stroke-width=".5"/><path d="M58.1 78.1A4.2 4.2 0 0 1 62.7 77.1" fill="none" stroke="#fffdf0" stroke-opacity=".9" stroke-width=".7" stroke-linecap="round"/><circle cx="47" cy="48" r="3" fill="url(#cr)" stroke="#b8af95" stroke-opacity=".55" stroke-width=".5"/><path d="M44.9 45.9A3 3 0 0 1 48.2 45.2" fill="none" stroke="#fffdf0" stroke-opacity=".9" stroke-width=".7" stroke-linecap="round"/>
+<circle cx="50" cy="50" r="49.2" fill="none" stroke="#e9cf85" stroke-opacity=".7" stroke-width="1.1"/>
+<circle cx="50" cy="50" r="46.6" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".35"/>
+</g></svg></div></div></div>
+<header>
+  <div>
+    <h1 id="today">امروز</h1>
+    <p id="clock"></p>
+  </div>
+  <div class="hbtns">
+    <button id="theme" class="ghost" title="تغییر شب / صبح" aria-label="تغییر شب و صبح"></button>
+    <button type="button" id="closeBtn" class="ghost" title="بستن" aria-label="بستن" hidden>✕</button>
+    <a id="homeLink" class="ghost" href="/">‹ زمان خالص</a>
+  </div>
+</header>
+
+<main>
+  <section class="focus">
+    <label for="g-focus">محور اصلی این روزهای من</label>
+    <textarea id="g-focus" rows="2" data-goal="focus" placeholder="ذهنم این روزها دور چی میچرخه؟"></textarea>
+  </section>
+
+  <section class="goals">
+    <div><label for="g-today">هدف امروز</label><input id="g-today" data-goal="today" placeholder="یک کار که امروز رو موفق می‌کنه"></div>
+    <div><label for="g-week">هدف این هفته</label><input id="g-week" data-goal="week" placeholder="تا آخر هفته چی باید جلو بره؟"></div>
+    <div><label for="g-months">چند ماه آینده</label><input id="g-months" data-goal="months" placeholder="مقصد بزرگ‌تر کجاست؟"></div>
+  </section>
+
+  <section class="dump">
+    <div class="dump-head">
+      <h2>تخلیه ذهن</h2>
+      <div class="tabs" role="tablist">
+        <button data-f="open" class="on">باز <b id="n-open">0</b></button>
+        <button data-f="all">همه</button>
+      </div>
+    </div>
+    <textarea id="in" rows="3" placeholder="هر فکری که تو سرته اینجا بنویس. Enter = ثبت، Shift+Enter = خط جدید"></textarea>
+    <ul id="list"></ul>
+  </section>
+</main>
+
+<footer>
+  <button id="night" class="primary">ذهنم خالیه، می‌خوابم</button>
+  <button id="morning" class="primary alt">بارگذاری صبحگاهی</button>
+</footer>
+
+<div id="veil" hidden>
+  <div class="card" id="veil-card"></div>
+</div>
+<div id="toast" role="status"></div>
+<script src="/zehn.js"></script>
+</body>
+</html>

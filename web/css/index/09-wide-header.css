@@ -1,0 +1,53 @@
+/* ── صفحه‌ی عریض (از ۱۰۰۰px): چیدمان دو ستونی ── */
+@media (min-width: 1000px) {
+  .wrap {
+    max-width: 1480px;
+  }
+  header {
+    margin-bottom: 26px;
+  }
+  header h1 {
+    font-size: 28px;
+  }
+  header p {
+    font-size: 15px;
+  }
+  .now,
+  .spc {
+    width: 230px;
+  }
+  .now {
+    padding: 10px 18px;
+    border-radius: 16px;
+  }
+  .now b {
+    font-size: 36px;
+  }
+  .now small {
+    font-size: 17px;
+  }
+  .now span {
+    font-size: 14.5px;
+    margin-top: 2px;
+  }
+  
+  body {
+    padding: 10px 12px 12px;
+    min-height: 100vh;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(300px, 0.9fr);
+    gap: 14px;
+    align-items: stretch;
+    
+    flex: 1 1 auto;
+    
+    height: calc(100vh - 213px);
+    min-height: 0;
+  }
+  
+  .topbar {
+    margin-bottom: 6px;
+  }
+}

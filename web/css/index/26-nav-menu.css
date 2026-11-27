@@ -1,0 +1,57 @@
+/* منوی «☰ صفحه‌ها»: همه‌ی دکمه‌های هدر (لینکِ صفحه‌ها + خروجی، نوارها، جزئیات) یک دکمه + فهرستِ بازشو شده‌اند. */
+header .spc {
+  display: flex !important;
+  width: auto !important;
+  max-width: none;
+  justify-content: flex-end !important;
+}
+.navm { position: relative; display: flex; }
+.navm > button { flex: 1; }
+.navpop {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline-start: 0;
+  z-index: 60;
+  min-width: 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  background: var(--card, var(--bg));
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(10px);
+}
+.navpop[hidden] { display: none; }
+header .navpop a {
+  justify-content: flex-start;
+  padding: 8px 10px;
+  font-size: 13px;
+  border-radius: 8px;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+header .navpop a:hover, header .navpop a:focus-visible { background: rgba(255, 255, 255, 0.08); outline: none; }
+
+.navpop hr { border: 0; border-top: 1px solid var(--border); margin: 4px 2px; width: auto; }
+header .navpop .b-mini {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 400;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+  white-space: nowrap;
+  cursor: pointer;
+}
+header .navpop .b-mini:hover, header .navpop .b-mini:focus-visible { background: rgba(255, 255, 255, 0.08); outline: none; }
+header .navpop #barsBtn[aria-pressed="false"] { opacity: 0.65; }

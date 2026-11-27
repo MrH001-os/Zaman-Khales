@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>معنویت — زمان خالص</title>
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/spirit.css">
+<script src="/theme.js"></script>
+</head>
+<body>
+<header class="sp-head">
+  <h1>دفتر معنویت</h1>
+  <div class="sp-streak" id="streak"></div>
+  <button type="button" class="sp-x" id="closeBtn" title="بستن" aria-label="بستن" hidden>✕</button>
+  <a class="sp-home" id="homeLink" href="/">‹ زمان خالص</a>
+</header>
+<div class="sp-layout">
+  <main class="sp-main" id="main"></main>
+  <aside>
+    <div class="sp-side-top">
+      <button class="btn primary" id="btn-new" type="button">یادداشت تازه</button>
+      <input type="search" id="search" placeholder="جستجو در اشعار و یادداشت‌ها" aria-label="جستجو">
+    </div>
+    <div class="heat" id="heat" aria-hidden="true"></div>
+    <div class="heat-cap">۵ هفته‌ی گذشته</div>
+    <div id="list"></div>
+  </aside>
+</div>
+<div class="lightbox" id="lightbox"><img alt="" draggable="false">
+  <button type="button" class="lb-nav lb-prev" id="lb-prev" aria-label="عکس قبلی">›</button><button type="button" class="lb-nav lb-next" id="lb-next" aria-label="عکس بعدی">‹</button>
+  <div class="lb-bar"><button type="button" id="lb-out" aria-label="کوچک‌تر">−</button><span id="lb-z">۱۰۰٪</span><button type="button" id="lb-in" aria-label="بزرگ‌تر">+</button><button type="button" id="lb-fit">اندازه‌ی صفحه</button><span id="lb-n"></span><button type="button" id="lb-close" aria-label="بستن">✕</button></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="/spirit.js"></script>
+</body>
+</html>

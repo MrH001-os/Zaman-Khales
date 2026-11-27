@@ -1,0 +1,169 @@
+/* ── جزئیات مخفی و دکمه‌ی چشم ── */
+#tcard.hid .clock {
+  filter: blur(14px);
+  opacity: 0.2;
+}
+
+#taskcard,
+#sescard,
+#statscard {
+  transition: opacity 0.25s ease;
+}
+body.nodetail #taskcard,
+body.nodetail #sescard,
+body.nodetail #statscard {
+  display: none;
+}
+
+#detail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+#detail svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+#detail .off {
+  display: none;
+}
+body.nodetail #detail .off {
+  display: block;
+}
+body.nodetail #detail .on {
+  display: none;
+}
+body.nodetail #detail {
+  color: var(--study);
+  border-color: var(--study);
+}
+.eyes {
+  position: absolute;
+  left: 14px;
+  top: 18px;
+  display: flex;
+  gap: 6px;
+}
+.eye {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.eye svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.eye .off {
+  display: none;
+}
+#tcard.hid #eye .off {
+  display: block;
+}
+#tcard.hid #eye .on {
+  display: none;
+}
+#tcard.hid #eye {
+  color: var(--study);
+}
+.eye .lk-shut {
+  display: none;
+}
+#tcard.lck #lock .lk-shut {
+  display: block;
+}
+#tcard.lck #lock .lk-open {
+  display: none;
+}
+#tcard.lck #lock {
+  color: var(--study);
+  border-color: var(--study);
+}
+.pill.study .dot,
+.pill.brk .dot {
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+    transform: scale(1.6);
+  }
+}
+button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.b-start {
+  box-shadow: 0 10px 20px -12px var(--study);
+}
+.stat.big {
+  background: var(--study-soft);
+}
+.dial .face {
+  fill: var(--bg);
+  opacity: 0.5;
+}
+.dial .bez {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 1.2;
+}
+.dial .ap,
+.dial .tm {
+  paint-order: stroke;
+  stroke: var(--panel);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.dial .hh,
+.dial .mh {
+  fill: none;
+  stroke-linecap: round;
+}
+.dial .hh {
+  stroke: var(--study);
+  stroke-width: 2.8;
+}
+.dial .mh {
+  stroke: var(--brk);
+  stroke-width: 2;
+}
+.dial .cap {
+  fill: var(--ink);
+}
+.dial .cap2 {
+  fill: var(--panel);
+}
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .pill .dot {
+    animation: none !important;
+  }
+}
+
+
+/* ثانیه‌شمار: یک انیمیشنِ CSS (روی GPU) از زاویه‌ی فعلی تا ۶ درجه جلوتر؛ هر ثانیه که دایال دوباره ساخته می‌شود از نو شروع می‌شود، پس تایمر یا JS اضافه‌ای نمی‌خواهد */
+.dial .sec {
+  transform-origin: 100px 100px;
+  transform: rotate(var(--a));
+  animation: secsweep 1s linear forwards;
+}
+@keyframes secsweep {
+  to { transform: rotate(calc(var(--a) + 6deg)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dial .sec { animation: none; }
+}

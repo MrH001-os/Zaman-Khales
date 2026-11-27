@@ -1,0 +1,177 @@
+/* ── تنظیم‌های نهایی چیدمان (آخر فایل است، پس روی قاعده‌های بالاتر اولویت دارد) ── */
+@media (min-width: 1000px) {
+  :root {
+    
+    --dial-extra: 150px;
+    
+    --dial-max: 440px;
+  }
+
+  .wrap {
+    max-width: 2200px;
+  }
+  body {
+    padding: 10px 16px 12px;
+  }
+
+  header .now .nt b {
+    font-size: 40px;
+    line-height: 1.1;
+  }
+  header .now .nt small {
+    font-size: 15px;
+  }
+  header .now #nowD {
+    font-size: 13px;
+  }
+  header .now {
+    padding: 8px 18px;
+  }
+  header .ttl .bars {
+    max-width: 900px;
+  }
+
+  #tcard {
+    border-color: color-mix(in srgb, var(--study) 38%, var(--border));
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--study) 12%, transparent),
+      0 18px 40px -22px rgba(0, 0, 0, 0.6);
+  }
+  #tcard .accent {
+    height: 5px;
+  }
+  
+  .topbar .pad.top {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 4px 20px;
+    padding: 10px 16px 12px;
+  }
+  .topbar .grp {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: center;
+    justify-self: stretch;
+    justify-content: flex-start; 
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 8px 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+  
+  .topbar .gchip:not(.on) {
+    background: var(--panel);
+  }
+  .topbar .gchip {
+    padding: 6px 11px;
+    font-size: 12.5px;
+  }
+  .topbar #tcard .eyes {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    justify-self: end; 
+    align-self: center;
+  }
+  .topbar #tcard .eyes .eye {
+    width: 34px;
+    height: 34px;
+  }
+  .topbar .pill {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: center;
+  }
+  .topbar .clock {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: center;
+  }
+  .topbar .btnrow {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    justify-self: end;
+    justify-content: flex-end;
+    align-self: center;
+    
+    margin-inline-end: 88px;
+  }
+
+  .layout {
+    height: auto;
+    min-height: 0;
+    align-items: start;
+    grid-template-columns: minmax(0, 1.35fr) minmax(380px, 1fr);
+  }
+
+  .layout .col > #daycard,
+  .layout #daycard {
+    flex: 0 0 auto;
+  }
+  #daycard .pad {
+    flex: 0 0 auto;
+    padding: 12px 14px;
+  }
+  #daycard .dials {
+    gap: 8px 16px;
+  }
+  #daycard .dial svg {
+    width: min(
+      100%,
+      var(--dial-max),
+      max(240px, calc(var(--avail, calc(100dvh - 215px)) - var(--dial-extra)))
+    );
+    margin-inline: auto;
+  }
+
+  #todaySum {
+    column-count: 2;
+  }
+  .layout #todaycard .ts-item,
+  .layout #todaycard .ts-goal {
+    padding: 9px 12px;
+    margin-bottom: 8px;
+  }
+  .layout #todaycard .ts-item .lb,
+  .layout #todaycard .ts-goal .gh b {
+    font-size: 13.5px;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+  .layout #todaycard .ts-item .tm {
+    font-size: 12px;
+    margin: 3px 0 6px;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+  .layout #todaycard .ts-item .nt {
+    font-size: 12px;
+    margin-top: 5px;
+  }
+  .layout #todaycard .ts-item .fx {
+    margin-top: 8px;
+    padding: 5px 14px;
+    font-size: 12.5px;
+  }
+  .layout #todaycard .ts-sec {
+    margin: 14px 0 7px;
+    font-size: 12px;
+  }
+  .layout #todaycard .ts-focus {
+    padding: 8px 12px;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .layout #todaycard .ts-bar {
+    height: 8px;
+  }
+  .layout #todaycard .ts-item .chip,
+  .layout #todaycard .ts-goal .gh span {
+    padding: 3px 9px;
+    font-size: 11.5px;
+  }
+}
+

@@ -1,0 +1,57 @@
+/* جورنال روزانه — صفحه‌ی /journal (و داخل پنجره‌ی صفحه‌ی اصلی با ?embed=1). رنگ‌ها از تم مشترک (theme.js) */
+*{box-sizing:border-box}
+:root{
+  --heat0:var(--track);
+  --heat1:color-mix(in srgb,var(--study) 35%,var(--track));
+  --heat2:color-mix(in srgb,var(--study) 68%,var(--track));
+  --heat3:var(--study);
+}
+html{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Vazirmatn',Tahoma,sans-serif;line-height:1.8;
+  padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--study);outline-offset:2px}
+
+.jr-head{display:flex;align-items:center;gap:16px;padding:14px 24px;border-bottom:1px solid var(--border)}
+.jr-head h1{margin:0;font-size:1.15rem;font-weight:800}
+.jr-streak{display:flex;gap:18px;color:var(--muted);font-size:.88rem;flex:1;flex-wrap:wrap}
+.jr-streak b{color:var(--ink);font-weight:700}
+.jr-home{color:var(--muted);text-decoration:none;font-size:.88rem}
+.jr-home:hover{color:var(--ink)}
+.jr-x{width:34px;height:34px;border-radius:10px;background:transparent;border:1px solid var(--border);color:var(--muted);cursor:pointer;padding:0}
+.jr-x:hover{color:var(--ink);border-color:var(--study)}
+
+.jr-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;max-width:1180px;margin:0 auto;padding:22px 24px 40px}
+@media(max-width:760px){.jr-layout{grid-template-columns:1fr;padding:14px}.jr-head{padding:12px 14px}}
+.jr-main,aside{min-width:0}
+
+.btn{border:1px solid var(--border);background:var(--panel);padding:6px 16px;border-radius:10px;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--study)}
+.jr-daybar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.jr-day{flex:1;text-align:center;font-weight:700;font-size:1.05rem}
+#text{display:block;width:100%;min-height:min(52vh,460px);resize:vertical;background:var(--panel);border:1px solid var(--border);
+  border-radius:var(--r,14px);padding:18px 20px;font-size:1.06rem;line-height:2.1}
+.jr-foot{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:.82rem;color:var(--muted);min-height:1.6em}
+.jr-status.err{color:var(--sec)}
+
+input[type=search]{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:9px 12px;width:100%;margin-bottom:16px}
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px}
+.heat i{aspect-ratio:1;border-radius:3px;background:var(--heat0);display:block;cursor:pointer}
+.heat i.l1{background:var(--heat1)}.heat i.l2{background:var(--heat2)}.heat i.l3{background:var(--heat3)}
+.heat i.today{outline:1.5px solid var(--brk);outline-offset:1px}
+.heat i.sel{outline:1.5px solid var(--ink);outline-offset:1px}
+.heat-cap{font-size:.76rem;color:var(--muted);margin-bottom:14px}
+.empty-note{color:var(--muted);font-size:.9rem}
+.item{display:block;width:100%;text-align:right;background:none;border:0;border-inline-start:3px solid transparent;padding:7px 12px;cursor:pointer;border-radius:0 8px 8px 0}
+.item:hover{background:var(--panel)}
+.item.active{background:var(--panel);border-inline-start-color:var(--brk)}
+.item .d{display:block;font-size:.78rem;color:var(--muted)}
+.item .t{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.jr-mood{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.jr-mood-cap{color:var(--muted);font-size:.86rem;margin-inline-end:4px}
+.jr-mood button{display:flex;align-items:center;gap:6px;padding:4px 12px;border-radius:10px;border:1px solid var(--border);background:var(--panel);cursor:pointer;color:var(--ink);font-size:.86rem}
+.jr-mood button span{font-size:1.2rem;line-height:1}
+.jr-mood button:hover{border-color:var(--study)}
+.jr-mood button[aria-pressed="true"]{background:var(--study);color:var(--panel);border-color:var(--study);font-weight:600}
+.item .m{float:left;margin-inline-start:8px}

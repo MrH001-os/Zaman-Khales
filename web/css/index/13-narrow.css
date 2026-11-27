@@ -1,0 +1,129 @@
+/* ── صفحه‌ی باریک: چیدمان تک‌ستونی ── */
+@media (max-width: 999px) {
+  .layout {
+    display: flex;
+    flex-direction: column;
+  }
+  .col {
+    display: contents;
+  }
+  
+  .topbar .pad.top {
+    grid-template-columns: auto auto;
+    row-gap: 8px;
+  }
+  .topbar .pill {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .topbar .clock {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+  .topbar .grp {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: flex-start;
+  }
+  .topbar .btnrow {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    justify-content: stretch;
+  }
+  #todaycard {
+    order: 1;
+  }
+  #daycard {
+    order: 2;
+  }
+  #taskcard {
+    order: 3;
+  }
+  #statscard {
+    order: 4;
+  }
+  #sescard {
+    order: 5;
+  }
+
+}
+
+.dcap {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+.dcap span {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.dcap i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--study);
+  margin-inline-end: 6px;
+}
+.dcap b {
+  font-size: 22px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.btnrow button {
+  padding: 12px 8px;
+  white-space: nowrap;
+}
+.b-prj {
+  background: var(--prj);
+  color: #fff;
+  flex: 1;
+  box-shadow: 0 10px 20px -12px var(--prj);
+}
+.accent.prj {
+  background: var(--prj);
+}
+.pill.prj {
+  color: var(--prj);
+  background: var(--prj-soft);
+  border-color: transparent;
+}
+.pill.prj .dot {
+  background: var(--prj);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+.clock.p {
+  color: var(--prj);
+}
+.dial path.p {
+  stroke: var(--prj);
+}
+.dcap {
+  align-items: flex-start;
+  gap: 30px;
+}
+.dcap div {
+  text-align: center;
+}
+.dcap span {
+  display: block;
+  margin-bottom: 2px;
+}
+.dcap b {
+  font-size: 20px;
+}
+.dcap i.p {
+  background: var(--prj);
+}
+.stat.cs b {
+  color: var(--study);
+}
+.stat.cp b {
+  color: var(--prj);
+}
+.stat.cb b {
+  color: var(--brk);
+}

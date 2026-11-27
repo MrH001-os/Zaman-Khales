@@ -1,0 +1,98 @@
+/* ── پایه‌ی صفحه: بدنه و فونت ── */
+html,
+body {
+  height: 100%;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Vazirmatn", Tahoma, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100%;
+  padding: 28px 14px 48px;
+  position: relative;
+  overflow-x: hidden;
+}
+/* ── پس‌زمینه‌ی متحرک: درخشش‌ها و ذره‌ها ── */
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.glow {
+  position: absolute;
+  width: 60vmax;
+  height: 60vmax;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.33;
+  background: radial-gradient(circle, var(--study) 0%, transparent 70%);
+  top: -20vmax;
+  right: -20vmax;
+  animation: d1 26s ease-in-out infinite alternate;
+}
+.glow2 {
+  position: absolute;
+  width: 55vmax;
+  height: 55vmax;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.26;
+  background: radial-gradient(circle, var(--brk) 0%, transparent 70%);
+  bottom: -22vmax;
+  left: -18vmax;
+  animation: d2 32s ease-in-out infinite alternate;
+}
+@keyframes d1 {
+  to {
+    transform: translate(-6vmax, 8vmax) scale(1.12);
+  }
+}
+@keyframes d2 {
+  to {
+    transform: translate(7vmax, -6vmax) scale(1.1);
+  }
+}
+.mote {
+  position: absolute;
+  bottom: -10px;
+  border-radius: 50%;
+  background: var(--study);
+  opacity: 0;
+  animation: rise linear infinite;
+}
+@keyframes rise {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.45;
+  }
+  92% {
+    opacity: 0.3;
+  }
+  100% {
+    transform: translate(var(--dx, 20px), -105vh);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glow,
+  .glow2,
+  .mote {
+    animation: none !important;
+  }
+  * {
+    transition: none !important;
+  }
+}
+

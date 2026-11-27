@@ -1,0 +1,72 @@
+/* ───────── ۱) رنگ‌ها ─────────
+   همه‌ی رنگ‌ها یک‌جا تعریف شدن (متغیر CSS). برای عوض‌کردن رنگ قرمز
+   فقط --alarm رو عوض کن. */
+:root{
+  --bg:#f2ede1;      /* پس‌زمینه */
+  --ink:#22262b;     /* رنگ متن */
+  --muted:#6b6f76;   /* متن کم‌رنگ */
+  --alarm:#e0302c;   /* قرمز آلارم */
+}
+/* اگه سیستم‌عامل روی حالت تیره بود، این رنگ‌ها جایگزین می‌شن */
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#10141b; --ink:#eef0f3; --muted:#8b93a0; --alarm:#ff5a55; }
+}
+
+/* ───────── ۲) ظاهر کلی صفحه ───────── */
+*{ box-sizing:border-box; }
+[hidden]{ display:none !important; }   /* هر چیزی که hidden داره دیده نشه */
+
+body{
+  margin:0;
+  min-height:100vh;                    /* حداقل ارتفاع = کل پنجره */
+  display:flex;                        /* محتوا رو وسط‌چین می‌کنه: */
+  flex-direction:column;               /*   زیر هم */
+  align-items:center;                  /*   وسط افقی */
+  justify-content:center;              /*   وسط عمودی */
+  gap:18px;                            /* فاصله بین آیتم‌ها */
+  padding:24px;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"Vazirmatn",Tahoma,sans-serif;
+  text-align:center;
+}
+
+h1{ margin:0; font-size:34px; }
+p{ margin:0; color:var(--muted); font-size:16px; }
+#timer{ font-size:64px; font-weight:700; color:var(--ink); }
+
+button{
+  font-family:inherit; font-size:18px; font-weight:700;
+  padding:14px 36px; border-radius:14px; cursor:pointer;
+  border:2px solid var(--ink); background:transparent; color:var(--ink);
+}
+/* دکمه‌ی قطع: بزرگ و قرمز، مثل گوشی */
+#stop{
+  font-size:26px; padding:22px 64px; border-radius:99px;
+  background:var(--alarm); border-color:var(--alarm); color:#fff;
+}
+
+/* ───────── ۳) نوار قرمز دور صفحه ─────────
+   یه لایه‌ی تمام‌صفحه که فقط یه حاشیه‌ی ضخیم داره.
+   position:fixed + inset:0  ← یعنی دقیقاً روی کل پنجره بشین
+   pointer-events:none       ← کلیک‌ها از روش رد بشن (جلوی دکمه‌ها رو نگیره)
+   opacity:0                 ← وقتی آلارم نیست دیده نمی‌شه */
+#edge{
+  position:fixed;
+  inset:0;
+  border:20px solid var(--alarm);
+  pointer-events:none;
+  opacity:0;
+}
+/* وقتی body کلاس "ringing" داشته باشه، انیمیشن چشمک روشن می‌شه */
+body.ringing #edge{ animation:blink 0.4s ease-in-out infinite; }
+
+/* انیمیشن: شفافیت بین ۱ و ۰.۱۵ می‌ره و برمی‌گرده (هر ۰٫۴ ثانیه) */
+@keyframes blink{
+  0%,100%{ opacity:1; }
+  50%    { opacity:.15; }
+}
+/* کسی که حرکت رو توی سیستمش خاموش کرده: نوار ثابت می‌مونه، بدون چشمک */
+@media (prefers-reduced-motion:reduce){
+  body.ringing #edge{ animation:none; opacity:1; }
+}

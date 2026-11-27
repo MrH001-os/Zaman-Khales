@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101a15" />
+    <title>زمان خالص</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="stylesheet" href="/fonts.css" />
+    <link rel="stylesheet" href="/remote.css" />
+  </head>
+  <body>
+    <div id="net" class="net" hidden>ارتباط با کامپیوتر قطع است…</div>
+    <div id="toasts" class="toasts"></div>
+
+    <section id="ring" class="ring" hidden>
+      <div class="rt" id="ringT"></div>
+      <div class="rm" id="ringM"></div>
+      <div id="ringAct" class="acts"></div>
+      <button id="ringStop" class="b-end big">قطع</button>
+    </section>
+
+    <main id="pair" hidden>
+      <h1>اتصال به کامپیوتر</h1>
+      <p>روی کامپیوتر صفحه‌ی «گوشی» را باز کن و کد ۶ رقمی را اینجا بنویس.</p>
+      <input id="pin" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="------" dir="ltr" />
+      <button id="pairBtn" class="b-start big">اتصال</button>
+      <p id="pairErr" class="err"></p>
+    </main>
+
+    <!-- تب امروز: تایمر، دو ساعت، خلاصه‌ی روز -->
+    <main id="app" hidden>
+      <section class="card top">
+        <span class="pill" id="pill"><span class="dot"></span><span id="pillText">…</span></span>
+        <div id="clock" class="clock" dir="ltr">00:00</div>
+        <button id="grpBtn" class="grpbtn" type="button" aria-haspopup="dialog">
+          <i id="grpDot"></i><span id="grpName">…</span><span class="chev" aria-hidden="true">▴</span>
+        </button>
+        <div id="ctl" class="btnrow"></div>
+        <p id="msg" class="msg" aria-live="polite"></p>
+      </section>
+
+      <section class="card" id="nameCard" hidden>
+        <h2 id="nameQ"></h2>
+        <div id="nameTags" class="chips"></div>
+        <input id="nameSub" class="fld" placeholder="موضوع / زیرگروه" maxlength="60" />
+        <input id="nameNote" class="fld" placeholder="یادداشت (اختیاری)" maxlength="500" />
+        <div class="btnrow"><button id="nameSkip" class="b-end" type="button">بعداً</button><button id="nameSave" class="b-start" type="button">ثبت</button></div>
+      </section>
+
+      <section class="card" id="daycard">
+        <div class="daynav">
+          <button id="dPrev" class="b-mini" type="button">→ قبل</button>
+          <button id="dTitle" class="dtitle" type="button" title="برگشت به امروز"></button>
+          <button id="dNext" class="b-mini" type="button">بعد ←</button>
+        </div>
+        <div id="dials" class="dials"></div>
+        <div class="legend">
+          <span><i style="background: var(--muted)"></i>کار (رنگ گروه)</span>
+          <span><i style="background: var(--brk)"></i>استراحت</span>
+          <span><i style="background: var(--track)"></i>خالی</span>
+        </div>
+      </section>
+
+      <section class="card" id="todaycard">
+        <h2 id="tsTitle">خلاصه‌ی امروز</h2>
+        <div id="todaySum"></div>
+      </section>
+    </main>
+
+    <!-- تب جورنال -->
+    <main id="jr" hidden>
+      <section class="card">
+        <div class="jday"><button id="jPrev" class="b-mini" type="button">→</button><b id="jDate"></b><button id="jNext" class="b-mini" type="button">←</button></div>
+        <div id="jMood" class="mood"></div>
+        <div id="jActs" class="chips" hidden></div>
+        <textarea id="jText" placeholder="امروز چه گذشت؟"></textarea>
+        <div class="jbar"><span id="jStatus"></span><button id="jSave" class="b-start" type="button">ذخیره</button></div>
+        <p id="jErr" class="err"></p>
+      </section>
+    </main>
+
+    <!-- تب تنظیمات -->
+    <main id="set" hidden>
+      <section class="card">
+        <h2>صدای هشدار (داخل صفحه)</h2>
+        <label class="srow">بلندی <b id="sVolV"></b></label>
+        <input id="sVol" type="range" min="0" max="100" step="5" />
+        <label class="srow">آهنگ
+          <select id="sPat" class="fld"><option value="beep">بوق</option><option value="chime">زنگ ملایم</option><option value="siren">آژیر</option></select>
+        </label>
+        <label class="srow"><input id="sVib" type="checkbox" /> لرزش</label>
+        <button id="sTest" class="b-mini" type="button">آزمایش صدا</button>
+      </section>
+      <section class="card" id="sApp" hidden>
+        <h2>آلارمِ اپ</h2>
+        <p>آهنگ و بلندیِ آلارم، و مجوزها (اعلان، باتری، تمام‌صفحه)</p>
+        <button class="b-start" type="button" id="sAppBtn" style="margin-top:10px">باز کردن تنظیماتِ اپ</button>
+      </section>
+    </main>
+
+    <nav id="tabs" class="tabs" hidden>
+      <button data-tab="timer" class="on" type="button"><span>⏱</span>امروز</button>
+      <button data-tab="journal" type="button"><span>📝</span>جورنال</button>
+      <button data-tab="set" type="button"><span>⚙</span>تنظیمات</button>
+    </nav>
+
+    <!-- پاپ‌آپ انتخاب گروه (از پایین بالا می‌آید) -->
+    <div id="sheet" class="sheet" aria-hidden="true">
+      <div class="sh-bg" id="shBg"></div>
+      <div class="sh-box" role="dialog" aria-modal="true" aria-label="انتخاب گروه">
+        <div class="sh-grip"></div>
+        <div class="sh-head"><b>انتخاب گروه</b><button id="shX" class="b-mini" type="button" aria-label="بستن">✕</button></div>
+        <input id="shQ" type="search" placeholder="جستجوی گروه…" autocomplete="off" hidden />
+        <div id="shList" class="sh-list"></div>
+      </div>
+    </div>
+
+    <script src="/zk.js"></script>
+    <script src="/remote-themes.js"></script>
+    <script src="/remote-day.js"></script>
+    <script src="/remote-today.js"></script>
+    <script src="/remote.js"></script>
+  </body>
+</html>

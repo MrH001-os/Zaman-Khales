@@ -1,0 +1,3 @@
+/* سوییچِ سراسریِ نوارهای بالای صفحه (js/index/20-bars-toggle.js) */
+body.nobars header .ttl { display: none; }
+#barsBtn[aria-pressed="false"] { opacity: 0.65; }

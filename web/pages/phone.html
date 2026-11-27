@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>اتصال گوشی</title>
+    <link rel="stylesheet" href="/fonts.css" />
+    <link rel="stylesheet" href="/phone.css" />
+  </head>
+  <body>
+    <main>
+      <h1>📱 اتصال گوشی</h1>
+      <p id="off" hidden>کنترلِ گوشی خاموش است (<code>phone.enabled</code> در config.json).</p>
+      <ol id="steps">
+        <li>گوشی و این کامپیوتر باید به <b>یک وای‌فای</b> وصل باشند.</li>
+        <li>در مرورگر گوشی یکی از این آدرس‌ها را باز کن:
+          <div id="urls" dir="ltr"></div></li>
+        <li>این کد را در گوشی بنویس:
+          <div id="pin" class="pin" dir="ltr">------</div>
+          <small id="left"></small></li>
+        <li>بعد از اتصال: منوی کرومِ گوشی ⋮ ← «Add to Home screen» تا آیکنش روی صفحه‌ی اصلی بیاید.</li>
+      </ol>
+      <button id="newPin">کد تازه</button>
+      <p>گوشی‌های وصل‌شده: <b id="dev">0</b> <button id="forget" class="warn">فراموش‌کردنِ همه</button></p>
+    </main>
+    <script src="/phone.js"></script>
+  </body>
+</html>

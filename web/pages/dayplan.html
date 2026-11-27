@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>برنامه‌ی امروز — زمان خالص</title>
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/dayplan.css">
+<script src="/theme.js"></script>
+</head>
+<body>
+<script src="/zk.js"></script>
+<header class="dp-head">
+  <div class="dp-title">
+    <h1 id="ttl">برنامه‌ی امروز</h1>
+    <p id="date" class="dp-date"></p>
+  </div>
+  <button type="button" class="dp-x" id="closeBtn" title="بستن" aria-label="بستن" hidden>✕</button>
+  <a class="dp-home" id="homeLink" href="/">‹ زمان خالص</a>
+</header>
+<main class="dp-main">
+  <nav class="dp-days" aria-label="انتخاب روز">
+    <button type="button" class="dn" id="dPrev" aria-label="روز قبل">‹</button>
+    <div class="strip" id="strip"></div>
+    <button type="button" class="dn" id="dNext" aria-label="روز بعد">›</button>
+    <a class="dp-plan" id="planLink" href="/plan" target="_top" hidden title="تعهدهای این روز رو روی ساعت‌های همون روز بچین">🗓 چیدمانِ این روز</a>
+  </nav>
+  <p class="dp-hint" id="hint">برای هر هدف مشخص کن امروز چقدر پیشش می‌بری. عددِ پیش‌فرض همون سهمیه‌ی ددلاینه؛ هر چقدر خواستی کم یا زیادش کن و اگه خواستی بازه‌ی کلیِ روز (صبح، ظهر، عصر، شب) رو هم بزن. خالی‌گذاشتنِ یه ردیف یعنی برای امروز تعهدی نداره.</p>
+  <div id="goals"></div>
+  <div id="cap" class="dp-cap" hidden></div>
+</main>
+<footer class="dp-foot">
+  <span id="msg" class="dp-msg" role="status"></span>
+  <button type="button" class="dp-btn" id="later">بعداً</button>
+  <button type="button" class="dp-btn pri" id="save">ثبت برنامه‌ی امروز</button>
+</footer>
+<script src="/dayplan.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>آلارم · زمان خالص</title>
+
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/alarm.css">
+<script src="/theme.js"></script>
+</head>
+
+<body>
+<!-- نوار قرمز (فقط یه لایه‌ی خالی؛ ظاهرش رو CSS بالا می‌سازه) -->
+<div id="edge"></div>
+
+<!-- حالت عادی: آلارمی فعال نیست -->
+<section id="idle">
+  <h1>آلارمی فعال نیست</h1>
+  <p>برای دیدن ظاهرش، دکمه‌ی تست رو بزن.</p>
+  <br>
+  <button id="test">تست آلارم</button>
+</section>
+
+<!-- حالت آلارم: با hidden مخفیه و موقع آلارم نشون داده می‌شه -->
+<section id="ring" hidden>
+  <h1 id="title"></h1>
+  <p id="msg"></p>
+  <div id="timer">۰۰:۰۰</div>
+  <br>
+  <button id="stop">قطع آلارم</button>
+</section>
+
+<script src="/alarm.js"></script></body>
+</html>

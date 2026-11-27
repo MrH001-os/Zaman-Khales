@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>اهداف · زمان خالص</title>
+<link rel="stylesheet" href="/fonts.css">
+    <link rel="stylesheet" href="/goals.css">
+  <script src="/theme.js"></script>
+</head>
+  <body>
+    <script src="/zk.js"></script>
+    <!-- prettier-ignore -->
+    <script>window.__ZK=/*__ZK_STATE__*/null;</script>
+    <div class="top">
+      <a class="lnk" href="/">‹ تایمر</a>
+      <h1>اهداف و نوارهای پیشرفت</h1>
+      <a class="lnk" href="/achievements">🏆 دستاوردها</a>
+      <a class="lnk" href="/calendar">تقویم</a>
+    </div>
+    <main>
+      <section class="card">
+        <h2>پیش‌نمایش (همون چیزی که بالای صفحه‌ی تایمر می‌بینی)</h2>
+        <div class="bars" id="bars"></div>
+      </section>
+      <section class="card" id="gwc">
+        <h2>تحلیل اهداف (هفتگی)</h2>
+        <p class="n">سهمیه‌ی روزانه فقط راهنماست؛ مهم اینه که تا آخرِ هفته (شنبه تا جمعه) سهمِ هفته انجام شده باشه.</p>
+        <details class="n" style="margin-bottom:12px">
+          <summary style="cursor:pointer">چطور حساب می‌شه؟</summary>
+          <p class="n" style="margin-top:6px">
+            سهمِ هفته = باقی‌مانده‌ی اولِ هفته ÷ روزهای مونده تا ددلاین × روزهای این هفته؛ پس اگه هفته‌ای کم بیاری، به سهمِ هفته‌های بعد اضافه می‌شه.
+            «در خطر» یعنی روزی که برای رسیدن به سهمِ هفته لازمه، از میانگینِ ۱۴ روزِ اخیرت خیلی بیشتره؛ «نیاز به توجه» یعنی کمی بیشتره.
+            فقط متریک‌های هدف‌دار حساب می‌شن.
+          </p>
+        </details>
+        <div id="gw"></div>
+      </section>
+      <section class="card">
+        <h2>نوارهای داخلی</h2>
+        <p class="n">
+          نمایش و اسمشون رو خودت تعیین کن. نوارهای اختصاصی (وصل به تسک‌ها) رو از
+          صفحه‌ی تقویم می‌سازی.
+        </p>
+        <div id="bi"></div>
+      </section>
+      <section class="card">
+        <h2>هدف با ددلاین</h2>
+        <p class="n">
+          هدف مادر چند زیرمتریک داره: «ساعت» از تایمر حساب می‌شه (اسم متریک = زیرگروه جلسه‌ها)، «عدد» رو خودت توی
+          خلاصه‌ی امروز ثبت می‌کنی (صفحه، تست، ساعت کلاسِ دیده‌شده و …). هدف هر متریک اختیاریه؛ متریکِ بدون هدف فقط
+          ثبت می‌شه و برای تحلیل می‌مونه. پیشرفت کل = میانگینِ مساویِ متریک‌های هدف‌دار.
+          اسم و واحد از لیست کشویی انتخاب می‌شن؛ هر اسم یا واحد تازه خودکار به لیست اضافه می‌شه و املای شبیه‌به‌هم
+          (ی/ي، ک/ك، نیم‌فاصله، فاصله) به همون اسمِ قبلی تبدیل می‌شه. هر هدف رو می‌تونی با «✎ ویرایش» کامل عوض کنی.
+        </p>
+        <div class="r">
+          <label>اسم هدف<input id="pN" placeholder="مثلاً آزمون X" /></label>
+          <label>گروه<select id="pG"></select></label>
+          <label>مدت (روز، با امروز)<input id="pD" type="number" min="1" value="30" /></label>
+          <label>ساختار زیرمتریک‌ها از هدفِ قبلی<select id="pT"></select></label>
+        </div>
+        <div class="n" style="margin:6px 0">زیرمتریک‌ها</div>
+        <div id="pM"></div>
+        <button type="button" id="pMA" style="margin-bottom:12px">+ زیرمتریک</button>
+
+        <div class="sw" id="gC"></div>
+
+        <button class="pri" id="pA">افزودن هدف با ددلاین</button>
+        <datalist id="dlN"></datalist><datalist id="dlU"></datalist>
+        <details style="margin-top:12px"><summary style="cursor:pointer;font-size:13px;color:var(--muted)">لیست‌های کشوییِ اسم و واحد (حذف گزینه‌ها)</summary><div id="omb" style="margin-top:8px"></div></details>
+      </section>
+      <section class="card">
+        <h2>کپی از دوره‌ی قبل</h2>
+        <p class="n">
+          هدف‌های دوره‌ی قبل رو انتخاب کن و تاریخ شروعِ دوره‌ی جدید رو بزن؛ زیرمتریک‌ها و هدف‌هاشون عیناً کپی می‌شن (بعداً با ✎ ویرایش عوضشون کن).
+          مدت هر هدف همون مدت قبلیه. بعد از کپی، هدفِ تموم‌شده از صفحه‌ی اصلی جمع می‌شه و توی «دوره‌های قبل» می‌مونه؛ ثبت‌هاش پاک نمی‌شن.
+        </p>
+        <div id="cp"></div>
+      </section>
+      <section class="card">
+        <h2>برنامه‌ی اهداف با ددلاین</h2>
+        <p class="n" id="cap"></p>
+        <div id="pl"></div>
+      </section>
+      <section class="card">
+        <h2>تاریخچه</h2>
+        <p class="n">هر روز یا هفته‌ی گذشته رو ببین: چند صفحه، چند تست، چند ساعت، سهمیه‌ی اون روز و ریزِ ثبت‌ها.</p>
+        <div class="hn">
+          <button type="button" id="hPrev">‹ قبل</button>
+          <input id="hDay" type="date" />
+          <button type="button" id="hNext">بعد ›</button>
+          <button type="button" id="hToday">امروز</button>
+          <select id="hMode" style="width:auto"><option value="day">روز</option><option value="week">هفته</option></select>
+        </div>
+        <div id="hb"></div>
+      </section>
+    </main>
+    <div class="ov" id="em" hidden><div class="sheet" id="es"></div></div>
+    <script src="/goalweek.js"></script>
+    <script src="/goals.js"></script>  </body>
+</html>

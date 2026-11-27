@@ -1,0 +1,20 @@
+/* ── افزودن دستیِ جلسه ── */
+.sesh { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sesh h2 { margin: 0; }
+.sadd {
+  flex: none;
+  padding: 6px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  border-radius: 99px;
+  background: var(--study-soft);
+  color: var(--study);
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.sadd:hover { border-color: var(--study); }
+.arow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.arow input[type="time"] { direction: ltr; text-align: center; }
+.ahint { min-height: 20px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+.ahint.bad { color: #e0524f; font-weight: 600; }
+.mbox small { font-weight: 400; opacity: 0.8; }

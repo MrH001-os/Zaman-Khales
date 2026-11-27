@@ -1,0 +1,73 @@
+/* ── کارت دایره‌ها (ساعت‌های AM و PM) ── */
+.daynav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.dtitle {
+  font-weight: 700;
+  font-size: 15px;
+  text-align: center;
+  flex: 1;
+}
+
+.dials {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  justify-items: center;
+}
+.dial {
+  width: 100%;
+  max-width: 290px;
+}
+.dial svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.dial .trk,
+.dial path {
+  fill: none;
+  stroke-width: 10;
+}
+.dial .trk {
+  stroke: var(--track);
+}
+.dial path.s {
+  stroke: var(--study);
+}
+.dial path.b {
+  stroke: var(--brk);
+}
+.dial line.tk {
+  stroke: var(--muted);
+  stroke-width: 1.4;
+  opacity: 0.6;
+}
+.dial line.hd {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.dial text {
+  fill: var(--ink);
+  font-family: inherit;
+  text-anchor: middle;
+}
+.dial .lb {
+  font-size: 11px;
+  fill: var(--muted);
+}
+.dial .ap {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--muted);
+}
+.dial .tm {
+  font-size: 15px;
+  font-weight: 800;
+}
+

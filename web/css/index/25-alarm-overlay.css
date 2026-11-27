@@ -1,0 +1,104 @@
+/* ── آلارم و اعلان داخل صفحه (16-alarm-overlay.js) ── */
+.alov {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(10, 12, 18, 0.62);
+  backdrop-filter: blur(8px);
+}
+.alov[hidden] { display: none; }
+/* نوار قرمزِ چشمک‌زن دورِ صفحه، مثل صفحه‌ی آلارمِ قدیمی */
+.alov::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 16px solid #e0302c;
+  pointer-events: none;
+  animation: alblink 0.8s ease-in-out infinite;
+}
+@keyframes alblink { 0%, 100% { opacity: 1; } 50% { opacity: 0.15; } }
+.alcard {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  text-align: center;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 28px 24px 24px;
+  box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.7);
+}
+.alicon { font-size: 40px; line-height: 1; }
+.alov .alcard h2 { margin: 10px 0 4px; font-size: 24px; font-weight: 800; color: var(--ink); }
+.alcard p { margin: 0; color: var(--muted); font-size: 15px; min-height: 1.4em; }
+.altime { margin: 14px 0 6px; font-size: 44px; font-weight: 800; font-variant-numeric: tabular-nums; direction: ltr; }
+.alsound { margin: 6px 0 2px; font-size: 12.5px; color: var(--muted); }
+.alstop {
+  margin-top: 14px;
+  padding: 16px 56px;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff;
+  background: #e0302c;
+  border: 0;
+  border-radius: 99px;
+  cursor: pointer;
+}
+.alstop:hover { filter: brightness(1.08); }
+.alstop:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+body.alring { overflow: hidden; }
+
+.altoasts {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 190;
+  display: grid;
+  gap: 8px;
+  width: min(92vw, 380px);
+  pointer-events: none;
+}
+.altoast {
+  pointer-events: auto;
+  display: grid;
+  gap: 2px;
+  padding: 11px 16px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-inline-start: 4px solid var(--study);
+  border-radius: 14px;
+  box-shadow: 0 14px 34px -14px rgba(0, 0, 0, 0.6);
+  font-size: 13.5px;
+  cursor: pointer;
+  animation: up 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.altoast b { font-size: 14.5px; }
+.altoast span { color: var(--muted); }
+.allock {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  padding: 6px 14px;
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  opacity: 0.85;
+  pointer-events: none;
+}
+.allock[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .alov::before { animation: none; }
+  .altoast { animation: none; }
+}

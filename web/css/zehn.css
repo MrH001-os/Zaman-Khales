@@ -1,0 +1,229 @@
+:root{
+  --font:"Vazirmatn","Vazir","Noto Sans Arabic","Noto Naskh Arabic","DejaVu Sans",system-ui,sans-serif;
+  --r:16px;
+}
+/* شب: آسمان نیلی، آرورا بنفش و فیروزه‌ای، نور گرم لامپ */
+[data-theme="night"]{
+  --bg1:#0b1026; --bg2:#1a1f4a; --glass:rgba(32,40,84,.55); --glass2:rgba(255,255,255,.06);
+  --line:rgba(160,175,255,.18); --ink:#ecebf8; --mute:#a3a9d1;
+  --accent:#ffc15a; --accent-glow:rgba(255,193,90,.35); --on-accent:#2a1c02;
+  --blob1:#5b4bd6; --blob2:#1fa9a0;
+}
+/* صبح: سپیده‌ی هلویی و آبی آسمانی */
+[data-theme="dawn"]{
+  --bg1:#fdeedd; --bg2:#cfe3fb; --glass:rgba(255,255,255,.62); --glass2:rgba(255,255,255,.5);
+  --line:rgba(60,90,150,.16); --ink:#1d2b49; --mute:#5f7090;
+  --accent:#e8643a; --accent-glow:rgba(232,100,58,.3); --on-accent:#fff;
+  --blob1:#ffb27a; --blob2:#8ec0ff;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{
+  font-family:var(--font);color:var(--ink);font-size:14px;line-height:1.7;
+  background:linear-gradient(165deg,var(--bg1),var(--bg2));
+  display:flex;flex-direction:column;position:relative;transition:color .8s;
+}
+/* آرورای همیشه‌متحرک */
+body::before,body::after{
+  content:"";position:fixed;width:340px;height:340px;border-radius:50%;
+  filter:blur(70px);opacity:.45;z-index:0;pointer-events:none;
+}
+body::before{background:var(--blob1);top:-120px;inset-inline-start:-90px;animation:drift1 22s ease-in-out infinite alternate}
+body::after{background:var(--blob2);bottom:-140px;inset-inline-end:-100px;animation:drift2 28s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(180px,260px) scale(1.25)}}
+@keyframes drift2{to{transform:translate(-200px,-240px) scale(1.15)}}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+header,main,footer{position:relative;z-index:1}
+
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 6px}
+h1{margin:0;font-size:21px;font-weight:700}
+#clock{margin:0;color:var(--mute);font-size:12px}
+h2{margin:0;font-size:15px;font-weight:700}
+main{flex:1;overflow-y:auto;padding:8px 18px 12px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+label{display:block;color:var(--mute);font-size:12px;margin-bottom:2px}
+textarea,input{width:100%;font:inherit;color:var(--ink);background:transparent;border:0;outline:0;resize:none}
+textarea::placeholder,input::placeholder{color:var(--mute);opacity:.65}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+
+/* شیشه‌ی مات */
+.focus,.goals,#in,#list li,.card,.tabs button{
+  background:var(--glass);border:1px solid var(--line);
+  backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);
+}
+.focus{
+  padding:15px 18px;border-radius:20px;margin-bottom:12px;position:relative;overflow:hidden;
+  box-shadow:0 0 0 1px var(--accent-glow),0 10px 40px -12px var(--accent-glow);
+  animation:breathe 5s ease-in-out infinite;
+}
+.focus::before{ /* پرتوی نورانی که آهسته از روی کادر رد میشه */
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(110deg,transparent 35%,var(--accent-glow) 50%,transparent 65%);
+  transform:translateX(-100%);animation:sweep 9s ease-in-out infinite;
+}
+.focus label,.focus textarea{position:relative}
+.focus textarea{font-size:18px;font-weight:700;line-height:1.6}
+@keyframes breathe{50%{box-shadow:0 0 0 1px var(--accent-glow),0 14px 54px -8px var(--accent-glow)}}
+@keyframes sweep{0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+.goals{border-radius:var(--r);margin-bottom:16px;padding:4px 14px}
+.goals>div{padding:8px 0;border-bottom:1px solid var(--line)}
+.goals>div:last-child{border-bottom:0}
+.goals input{padding:2px 0}
+
+.dump-head{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 8px}
+.tabs{display:flex;gap:4px}
+.tabs button{font:inherit;font-size:12px;color:var(--mute);border-radius:99px;padding:1px 11px;cursor:pointer}
+.tabs button.on{color:var(--ink);border-color:var(--accent)}
+.tabs b{font-weight:600;color:var(--accent)}
+#in{border-radius:var(--r);padding:11px 14px;transition:box-shadow .3s,border-color .3s}
+#in:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+
+#list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+#list li{border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;animation:pop .35s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}}
+#list li.done .t{text-decoration:line-through;opacity:.45}
+.t{white-space:pre-wrap;word-break:break-word}
+.when{display:block;color:var(--mute);font-size:11px}
+.chk{width:19px;height:19px;margin-top:4px;border-radius:50%;border:2px solid var(--mute);background:none;cursor:pointer;padding:0;transition:all .25s}
+.chk:hover{border-color:var(--accent)}
+li.done .chk{background:var(--accent);border-color:var(--accent);box-shadow:0 0 10px var(--accent-glow)}
+.acts{display:flex;gap:2px}
+.ghost{background:none;border:0;color:var(--mute);cursor:pointer;font-size:17px;padding:2px 7px;border-radius:10px;transition:color .2s,transform .2s}
+.ghost:hover{color:var(--ink);transform:scale(1.15)}
+#theme{font-size:22px;animation:float 6s ease-in-out infinite;color:var(--accent);filter:drop-shadow(0 0 8px var(--accent-glow))}
+@keyframes float{50%{transform:translateY(-3px) rotate(8deg)}}
+.star.on{color:var(--accent);text-shadow:0 0 8px var(--accent-glow)}
+.empty{color:var(--mute);text-align:center;padding:20px 0;font-size:13px;background:none!important;border:0!important;backdrop-filter:none!important}
+
+footer{display:flex;gap:8px;padding:10px 18px 16px}
+.primary{
+  flex:1;font:inherit;font-weight:600;border:0;border-radius:14px;padding:11px 6px;cursor:pointer;
+  background:var(--accent);color:var(--on-accent);box-shadow:0 6px 22px -6px var(--accent-glow);
+  transition:transform .2s,box-shadow .2s;
+}
+.primary.alt{background:var(--glass);color:var(--ink);border:1px solid var(--line);box-shadow:none;backdrop-filter:blur(14px)}
+.primary:hover{transform:translateY(-2px);box-shadow:0 10px 26px -6px var(--accent-glow)}
+
+#veil{position:fixed;inset:0;background:rgba(8,10,28,.45);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:5}
+#veil[hidden]{display:none}
+.card{border-radius:22px;padding:24px;width:100%;max-height:92%;overflow-y:auto;animation:pop .4s ease-out;background:var(--glass)}
+[data-theme="night"] .card{background:rgba(24,30,66,.88)}
+[data-theme="dawn"] .card{background:rgba(255,255,255,.92)}
+.card h3{margin:0 0 6px;font-size:19px}
+.card p{margin:0 0 12px;color:var(--mute)}
+.card .blk{padding:9px 0;border-top:1px solid var(--line)}
+.card .blk small{display:block;color:var(--mute);font-size:12px}
+.card ul{margin:6px 0 0;padding-inline-start:18px}
+.card .primary{width:100%;margin-top:14px}
+#toast{position:fixed;bottom:78px;inset-inline:0;margin:auto;width:max-content;max-width:90%;z-index:6;
+  background:var(--accent);color:var(--on-accent);padding:5px 15px;border-radius:99px;font-size:12px;
+  opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ===== نسخه‌ی معلق: کادرها فقط با موس یا فوکوس ظاهر میشن ===== */
+.focus,.goals>div,#in,#list li,.tabs button{
+  background:transparent;border-color:transparent;box-shadow:none;
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+  transition:background .35s,border-color .35s,box-shadow .35s,backdrop-filter .35s,transform .35s;
+}
+.goals{background:transparent;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;display:grid;gap:4px}
+.goals>div{border-radius:16px;padding:9px 14px;border-bottom:0}
+.focus:hover,.focus:focus-within,.goals>div:hover,.goals>div:focus-within,
+#in:hover,#in:focus,#list li:hover,.tabs button:hover,.tabs button.on{
+  background:var(--glass);border-color:var(--line);
+  backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);
+}
+.focus:hover,.focus:focus-within{box-shadow:0 0 0 1px var(--accent-glow),0 10px 40px -12px var(--accent-glow)}
+.goals>div:hover,.goals>div:focus-within,#list li:hover{transform:translateY(-1px)}
+
+/* متن معلق و وسط‌چین، با سایه‌ی نرم تا روی آسمان خوانا بمونه */
+main{text-shadow:0 1px 10px rgba(0,0,0,.28)}
+[data-theme="dawn"] main{text-shadow:0 1px 8px rgba(255,255,255,.7)}
+.focus,.goals>div{text-align:center}
+.focus textarea,.goals input,#in{text-align:center}
+.focus textarea{font-size:20px}
+#in{padding:12px 14px}
+
+/* نور محور اصلی به‌جای کادر، دور خود متن نفس میکشه */
+.focus{animation:none;padding:18px 18px 14px}
+.focus textarea{animation:glowtext 5s ease-in-out infinite}
+@keyframes glowtext{50%{text-shadow:0 0 18px var(--accent-glow),0 1px 10px rgba(0,0,0,.28)}}
+.focus::before{opacity:0;transition:opacity .4s}
+.focus:hover::before{opacity:1}
+
+.dump-head{margin:10px 6px 8px}
+.empty{padding:26px 0}
+.card{text-shadow:none}
+
+/* ===== صبح تاریک و آرام: سپیده‌ی کم‌نور برای اتاق تاریک ===== */
+[data-theme="dawn"]{
+  --bg1:#1b1422; --bg2:#35263c; --glass:rgba(70,48,70,.5); --glass2:rgba(255,255,255,.05);
+  --line:rgba(255,190,160,.18); --ink:#f6ebe4; --mute:#c3adb2;
+  --accent:#ff9d6e; --accent-glow:rgba(255,157,110,.3); --on-accent:#2a1206;
+  --blob1:#b4503f; --blob2:#46689c;
+}
+[data-theme="dawn"] main{text-shadow:0 1px 10px rgba(0,0,0,.35)}
+[data-theme="dawn"] .card{background:rgba(44,30,48,.9)}
+body::before,body::after{opacity:.32}
+
+/* ===== درخشش گاه‌به‌گاه متن‌ها ===== */
+.glint{animation:glint 1.7s ease-in-out}
+@keyframes glint{40%{text-shadow:0 0 12px #fff,0 0 26px var(--accent);filter:brightness(1.6)}}
+.spark{position:fixed;z-index:4;pointer-events:none;color:#fff;font-size:15px;line-height:1;
+  text-shadow:0 0 8px var(--accent),0 0 16px var(--accent);animation:spark 1.4s ease-out forwards}
+@keyframes spark{0%{opacity:0;transform:scale(0) rotate(0)}40%{opacity:1;transform:scale(1.25) rotate(45deg)}100%{opacity:0;transform:scale(.3) rotate(90deg)}}
+
+/* ===== سبک‌سازی برای سیستم‌های قدیمی: بدون blur سنگین، فقط انیمیشن‌های transform/opacity ===== */
+body::before,body::after{
+  filter:none;width:560px;height:560px;opacity:.5;will-change:transform;
+  background:radial-gradient(circle,var(--blob1) 0%,transparent 66%);z-index:-1;
+}
+body::after{background:radial-gradient(circle,var(--blob2) 0%,transparent 66%)}
+[data-theme="dawn"] body::before,[data-theme="dawn"] body::after{opacity:.3}
+.glint{animation:glint 1.7s ease-in-out}
+@keyframes glint{40%{text-shadow:0 0 12px #fff,0 0 26px var(--accent)}}
+.focus textarea{animation:none}
+.focus::after{
+  content:"";position:absolute;inset:-30%;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse at center,var(--accent-glow) 0%,transparent 60%);
+  opacity:.25;animation:halo 6s ease-in-out infinite;will-change:opacity;
+}
+@keyframes halo{50%{opacity:.7}}
+.focus label,.focus textarea{z-index:1}
+.focus::before{animation-play-state:paused}
+.focus:hover::before{animation-play-state:running}
+
+/* ===== ماه با SVG و CSS: دو لایه‌ی حرکت مستقل (افقی و عمودی) با دوره‌ی متفاوت، مسیر طبیعی و آرام ===== */
+#moon{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.mx,.my{will-change:transform}
+.mx{position:absolute;top:0;left:0;animation:mx 190s ease-in-out infinite alternate}
+.my{animation:my 130s ease-in-out infinite alternate}
+@keyframes mx{from{transform:translateX(3vw)}to{transform:translateX(calc(97vw - 100px))}}
+@keyframes my{from{transform:translateY(10vh)}to{transform:translateY(calc(88vh - 100px))}}
+#moon svg{display:block;transform:rotate(-20deg);opacity:.96}
+[data-theme="dawn"] #moon svg{opacity:.7}
+
+/* حرکت ماه حالا با جاوااسکریپت و ساعت واقعی است، نه انیمیشن پیوسته */
+.mx,.my{animation:none}
+
+/* رنگ‌های کناره‌ی صفحه سریع‌تر جابه‌جا میشن */
+body::before{animation-duration:9s}
+body::after{animation-duration:12s}
+
+/* ===== برق گذرای کادرها: هر چند دقیقه یک بار، رنگ‌های متفاوت، فقط روی کادرهای دارای متن ===== */
+.goals>div,#list li{position:relative;overflow:hidden}
+.goals>div::before,#list li::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transform:translateX(-100%);
+  background:linear-gradient(110deg,transparent 35%,var(--sw,rgba(255,255,255,.4)) 50%,transparent 65%);
+}
+.goals>div.glow-on::before,#list li.glow-on::before{animation:swp 2.4s ease-in-out}
+.focus.glow-on::before{opacity:1;animation:swp 2.4s ease-in-out;animation-play-state:running;
+  background:linear-gradient(110deg,transparent 35%,var(--sw,rgba(255,255,255,.4)) 50%,transparent 65%)}
+@keyframes swp{0%{opacity:1;transform:translateX(-100%)}100%{opacity:1;transform:translateX(100%)}}
+
+/* دکمه‌های بالای صفحه (تم، بستن، بازگشت) */
+.hbtns{display:flex;align-items:center;gap:6px}
+.hbtns [hidden]{display:none}
+#homeLink{font-size:12px;color:var(--mute);text-decoration:none;padding:2px 8px}
+#closeBtn{font-size:16px}

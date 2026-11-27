@@ -1,0 +1,54 @@
+/* ── متغیرهای رنگ و اندازه (تم روشن و تیره) ── */
+:root {
+  --bg: #f2ede1;
+  --panel: #fffdf8;
+  --ink: #22262b;
+  --muted: #6b6f76;
+  --study: #a8621f;
+  --study-soft: #f1e0cb;
+  --brk: #2f6f68;
+  --brk-soft: #dcece9;
+  --border: #e2d8c4;
+  --idle: #9aa0aa;
+  --track: #ebe3d1;
+  --prj: #9d00ff;
+  --prj-soft: #e6e0f6;
+  --sec: #d93a3a;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10141b;
+    --panel: #181e27;
+    --ink: #eef0f3;
+    --muted: #8b93a0;
+    --study: #e8a33d;
+    --study-soft: #2a2317;
+    --brk: #57c2b6;
+    --brk-soft: #182524;
+    --sec: #d93a3a;
+    --border: #2a3140;
+    --idle: #5c6472;
+    --track: #232a36;
+    --prj: #8f7df0;
+    --prj-soft: #221e3a;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10141b;
+  --panel: #181e27;
+  --ink: #eef0f3;
+  --muted: #8b93a0;
+  --study: #e8a33d;
+  --study-soft: #2a2317;
+  --brk: #57c2b6;
+  --brk-soft: #182524;
+  --border: #2a3140;
+  --idle: #5c6472;
+  --track: #232a36;
+  --prj: #8f7df0;
+  --prj-soft: #221e3a;
+  --sec: #d93a3a;
+}

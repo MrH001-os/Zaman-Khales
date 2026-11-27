@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>زمان خالص</title>
+<link rel="stylesheet" href="/fonts.css">
+    <link rel="stylesheet" href="/index.css" />
+    <link rel="stylesheet" href="/dock.css" />
+  <script src="/theme.js"></script>
+</head>
+  <body data-dock>
+    <div class="bg" id="bg">
+      <div class="glow"></div>
+      <div class="glow2"></div>
+    </div>
+    <div class="wrap">
+      <header>
+        <div class="hrow">
+          <div class="now">
+            <div class="nt">
+              <b id="nowT">--:--</b><small id="nowS">--</small>
+            </div>
+            <span id="nowD"></span>
+          </div>
+          <div class="ttl"><div class="bars" id="bars"></div></div>
+          <div
+            class="spc"
+            style="
+              display: flex;
+              gap: 8px;
+              justify-content: flex-end;
+              align-items: flex-start;
+            "
+          >
+            <div class="navm" id="navm">
+              <button
+                class="b-mini"
+                id="navBtn"
+                type="button"
+                title="صفحه‌ها: اهداف، تحلیل، چیدمان، XP، دستاوردها، تقویم"
+                aria-haspopup="true"
+                aria-expanded="false"
+                aria-controls="navPop"
+              >☰ صفحه‌ها</button>
+              <nav class="navpop" id="navPop" hidden>
+                <a href="/goals" title="اهداف و نوارها">🎯 اهداف</a>
+                <a href="/analysis" title="تحلیل داده‌ها">📊 تحلیل</a>
+                <a href="/plan" title="چیدمان روز: تکه‌های هدف‌ها روی ساعت">🗓 چیدمان</a>
+                <a href="/xp" title="سطح و XP">⚔️ XP</a>
+                <a href="/achievements" title="اهداف کامل‌شده و عادت‌های استریک‌دار">🏆 دستاوردها</a>
+                <a href="/calendar" title="تقویم">📅 تقویم</a>
+                <a href="/aiplan" title="برنامه‌ریزی روزهای آینده با هوش مصنوعی">🤖 برنامه با AI</a>
+                <a href="/phone" title="کنترل تایمر از گوشی روی وای‌فای">📱 گوشی</a>
+                <hr />
+                <button
+              class="b-mini"
+              id="exBtn"
+              type="button"
+              title="خروجی روز یا بازه‌ی روزها، به‌صورت یک فایل متنی ساده برای تحلیل با هوش مصنوعی"
+              >📤 خروجی</button>
+                <button
+              class="b-mini"
+              id="barsBtn"
+              type="button"
+              title="نمایش یا مخفی‌کردنِ نوارهای بالای صفحه (پیشرفتِ هدف‌ها و تسک‌ها)"
+              aria-pressed="true"
+              >▤ <span id="barsTxt">نوارها</span></button>
+                <button
+              class="b-mini"
+              id="detail"
+              type="button"
+              title="نمایش یا مخفی‌کردنِ جزئیات (تسک‌ها، جلسه‌ها و خلاصه‌ی روز)"
+              aria-pressed="false"
+            >
+              <svg class="on" viewBox="0 0 24 24">
+                <path d="M3 5h18M3 12h18M3 19h18" /></svg
+              ><svg class="off" viewBox="0 0 24 24">
+                <path d="M3 5h18M8 12h13M8 19h13" /></svg
+              ><span id="detailTxt">جزئیات</span>
+            </button>
+              </nav>
+            </div>
+
+          </div>
+        </div>
+      </header>
+
+      <!-- تایمر: نوارِ افقیِ بالا، بیرون از ستون‌ها تا صفحه‌ی اصلی بی‌اسکرول جا شود -->
+      <section class="topbar">
+          <div class="card" id="tcard">
+            <div class="accent" id="accent"></div>
+            <div class="pad top">
+              <div class="eyes">
+              <button
+                class="eye"
+                id="eye"
+                aria-label="مخفی یا نمایش زمان‌سنج"
+                aria-pressed="false"
+              >
+                <svg class="on" viewBox="0 0 24 24">
+                  <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+                  <circle cx="12" cy="12" r="3" /></svg
+                ><svg class="off" viewBox="0 0 24 24">
+                  <path d="M3 3l18 18" />
+                  <path
+                    d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.7C3.9 8.4 2 12 2 12s3.6 7 10 7c1.6 0 3-.4 4.3-1"
+                  />
+                </svg>
+              </button>
+              <button
+                class="eye"
+                id="lock"
+                type="button"
+                title="قفل: وقتی روشنه دکمه‌ی پایان برداشته می‌شه و فقط می‌شه بین گروه‌ها سوییچ کرد"
+                aria-label="قفلِ پایان"
+                aria-pressed="false"
+              >
+                <svg class="lk-open" viewBox="0 0 24 24">
+                  <rect x="5" y="11" width="14" height="9" rx="2" />
+                  <path d="M8 11V8a4 4 0 0 1 7.5-2" /></svg
+                ><svg class="lk-shut" viewBox="0 0 24 24">
+                  <rect x="5" y="11" width="14" height="9" rx="2" />
+                  <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+                </svg>
+              </button>
+              </div>
+              <span class="pill" id="pill"
+                ><span class="dot"></span
+                ><span id="pillText">آماده شروع</span></span
+              >
+              <div class="clock" id="clock">00:00</div>
+              <div class="grp" id="grp"></div>
+              <div class="btnrow" id="ctl"></div>
+              <div class="zw" id="zw" aria-label="ذهن‌خوان">
+                <div class="zw-top">
+                  <span class="zw-k" id="zwK"></span>
+                  <span class="zw-dots" id="zwD"></span>
+                  <button type="button" class="zw-cfg" id="zwC" title="چی نشون داده بشه" aria-label="تنظیم نمایش ذهن‌خوان" aria-expanded="false">⋯</button>
+                </div>
+                <button type="button" class="zw-b" id="zwB" title="باز کردن ذهن‌خوان">
+                  <span class="zw-t" id="zwT"></span>
+                </button>
+                <div class="zw-menu" id="zwM"></div>
+              </div>
+            </div>
+          </div>
+      </section>
+
+      <!-- نقطه‌ی ازسرگیری: «کجا موندی؟» برای گروهِ انتخاب‌شده (index.js: renderResume) -->
+      <section class="rsbar" id="rsBar" hidden aria-live="polite"></section>
+
+      <div class="layout">
+        <div class="col">
+          <div class="card" id="daycard">
+            <div class="pad">
+              <div class="daynav">
+                <button class="b-mini" id="prev">‹ روز قبل</button>
+                <div class="dtitle" id="dtitle"></div>
+                <button class="b-mini" id="next">روز بعد ›</button>
+              </div>
+              <div class="dials" id="dials"></div>
+              <div class="legend">
+                <span
+                  ><i style="background: var(--muted)"></i>کار (به رنگ
+                  گروه)</span
+                ><span><i style="background: var(--brk)"></i>استراحت</span
+                ><span
+                  ><i style="background: var(--track)"></i>خالی (بیرون از
+                  ثبت)</span
+                >
+              <span id="kindLegend" style="display: contents"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="taskcard">
+            <div class="pad">
+              <h2>برنامه و تسک‌های روز</h2>
+              <a
+                class="b-start"
+                href="/calendar"
+                style="
+                  display: block;
+                  text-align: center;
+                  text-decoration: none;
+                  margin-bottom: 12px;
+                "
+                >📅 برنامه‌ریزی و تقویم سالانه</a
+              >
+              <div hidden>
+                <div class="taskform">
+                  <input
+                    id="tLabel"
+                    type="text"
+                    placeholder="اسم تسک، مثلاً فصل ۳ زیست"
+                  />
+                  <div class="trow">
+                    <label
+                      ><span>از</span><input id="tStart" type="time"
+                    /></label>
+                    <label
+                      ><span>تا</span><input id="tEnd" type="time"
+                    /></label>
+                  </div>
+                  <div class="trow">
+                    <label
+                      ><span>تعداد استراحتِ مجاز</span
+                      ><input id="tBn" type="number" min="0" max="20" value="0"
+                    /></label>
+                    <label
+                      ><span>دقیقه‌ی هر استراحت</span
+                      ><input
+                        id="tBl"
+                        type="number"
+                        min="0"
+                        max="120"
+                        value="0"
+                    /></label>
+                  </div>
+                  <div class="swrow" id="swrow"></div>
+                  <button
+                    class="b-start"
+                    id="tAdd"
+                    style="width: 100%; margin-top: 12px"
+                  >
+                    افزودن تسک
+                  </button>
+                </div>
+              </div>
+              <div class="trows" id="tasks"></div>
+              <p class="note">
+                تسک‌ها به‌صورت یه خط نازک و کمرنگ دور بیرونِ همون ساعت (AM یا
+                PM) نشون داده می‌شن. درصد هر تسک = کار واقعی ÷ (طول تسک −
+                استراحت مجاز)؛ استراحتِ مصرف‌نشده درصد رو بالای ۱۰۰ می‌بره و
+                زمانِ بی‌ثبت هم مثل استراحت اضافه حساب می‌شه.
+              </p>
+            </div>
+          </div>
+
+          <div class="card" id="sescard">
+            <div class="pad">
+              <div class="sesh">
+                <h2>
+                  جلسه‌های روز انتخاب‌شده (برای ویرایش تگ و توضیحات، روی جلسه بزن)
+                </h2>
+                <button type="button" class="sadd" id="sesAdd" title="جلسه‌ای که یادم رفت ثبت کنم یا جایی دسترسی نداشتم">＋ افزودن جلسه</button>
+              </div>
+              <div id="ses"></div>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+
+          <div class="card" id="todaycard">
+            <div class="pad">
+              <div class="th">
+                <h2 id="tsTitle">خلاصه‌ی امروز</h2>
+                <span class="tdate" id="tsDate"></span>
+                <button class="b-mini" id="resched" type="button"
+                  title="عادات ناموفق امروز را به اولین فرصت (الان) منتقل می‌کند. استریک نمی‌شکند."
+                >🔄 برنامه‌ریزی مجدد</button>
+              </div>
+              <div id="todaySum"></div>
+            </div>
+          </div>
+
+          <div class="card" id="statscard">
+            <div class="pad">
+              <h2>خلاصه روز انتخاب‌شده</h2>
+              <div class="stats" id="stats"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- پاپ‌اپ «همه‌ی کارت‌ها»؛ قبل از modalهای دیگه آمده تا پنجره‌های بازشده از داخلش روی آن بنشینند -->
+    <div class="modal" id="zpop" role="dialog" aria-modal="true" aria-labelledby="zpTitle">
+      <div class="mbox zpbox">
+        <div class="zp-head">
+          <h3 id="zpTitle">همه‌ی کارت‌ها</h3>
+          <div class="zp-tabs" id="zpTabs"></div>
+          <button type="button" class="zp-x" data-zpclose="1" aria-label="بستن" title="بستن (Esc)">✕</button>
+        </div>
+        <div class="zp-cap" id="zpCap"></div>
+        <div class="zp-body" id="zpBody"></div>
+      </div>
+    </div>
+
+    <div
+      class="modal"
+      id="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="mtitle"
+    >
+      <div class="mbox">
+        <h3 id="mtitle">این جلسه چی بود؟</h3>
+        <div class="msum" id="msum"></div>
+        <label for="tag">زیرگروه (مثلاً: ریاضی)</label>
+        <input
+          id="tag"
+          type="text"
+          list="taglist"
+          placeholder="مثلاً: ریاضی"
+          autocomplete="off"
+        />
+        <datalist id="taglist"></datalist>
+        <div class="chips" id="chips"></div>
+        <div id="rsRow">
+          <label for="rsIn">کجا موندی و قدم بعدی چیه؟ <small>(اختیاری؛ دفعه‌ی بعد اول صفحه نشونت می‌دم)</small></label>
+          <input
+            id="rsIn"
+            type="text"
+            maxlength="200"
+            autocomplete="off"
+            placeholder="مثلاً: مسئله ۳ نیمه‌کاره؛ بعدش مسئله ۴"
+          />
+        </div>
+        <label for="note">توضیحات ریز</label>
+        <textarea
+          id="note"
+          rows="3"
+          placeholder="مثلاً: صفحه ۲ تا ۱۲"
+        ></textarea>
+        <div class="mbtns">
+          <button class="b-start" id="mSave">ذخیره</button
+          ><button class="b-end" id="mSkip">رد کردن</button
+          ><button class="b-end" id="mDel" hidden>حذف جلسه</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- آلارم داخل صفحه: overlay آلارمِ فوری، کارت‌های اعلان، و یادآورِ فعال‌کردنِ صدا (16-alarm-overlay.js) -->
+    <div id="alarmOv" class="alov" role="alertdialog" aria-modal="true" aria-labelledby="alTitle" hidden>
+      <div class="alcard">
+        <div class="alicon" aria-hidden="true">⏰</div>
+        <h2 id="alTitle"></h2>
+        <p id="alMsg"></p>
+        <div id="alTime" class="altime">00:00</div>
+        <div class="alsound" id="alSnd" hidden>🔇 مرورگر اجازه‌ی پخش صدا نداد؛ صدا از سیستم پخش می‌شود</div>
+        <button type="button" id="alStop" class="alstop">قطع آلارم</button>
+      </div>
+    </div>
+    <div id="alToasts" class="altoasts" aria-live="polite"></div>
+    <div id="alLock" class="allock" hidden>🔇 برای شنیدنِ آلارم در همین صفحه، یک بار روی صفحه کلیک کن</div>
+
+    <!-- افزودن دستیِ جلسه (برای روزِ انتخاب‌شده) -->
+    <div class="modal" id="amodal" role="dialog" aria-modal="true" aria-labelledby="atitle">
+      <div class="mbox">
+        <h3 id="atitle">افزودن جلسه</h3>
+        <div class="msum" id="aday"></div>
+        <label for="aGrp">گروه</label>
+        <select id="aGrp"></select>
+        <label for="aSub">زیرگروه <small>(اختیاری)</small></label>
+        <input id="aSub" type="text" list="asublist" autocomplete="off" placeholder="مثلاً: ریاضی" />
+        <datalist id="asublist"></datalist>
+        <div class="arow">
+          <div>
+            <label for="aStart">از ساعت</label>
+            <input id="aStart" type="time" />
+          </div>
+          <div>
+            <label for="aEnd">تا ساعت</label>
+            <input id="aEnd" type="time" />
+          </div>
+        </div>
+        <div class="ahint" id="aHint"></div>
+        <label for="aNote">توضیحات ریز <small>(اختیاری)</small></label>
+        <textarea id="aNote" rows="2" placeholder="مثلاً: صفحه ۲ تا ۱۲"></textarea>
+        <div class="mbtns">
+          <button class="b-start" id="aSave">ثبت جلسه</button
+          ><button class="b-end" id="aCancel">انصراف</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="spop" role="dialog" aria-modal="true" aria-labelledby="spTitle">
+      <div class="mbox">
+        <h3 id="spTitle">این جلسه چیه؟</h3>
+        <div class="msum" id="spSum"></div>
+        <div class="chips" id="spChips"></div>
+        <label for="spIn">یا یه زیرگروه تازه</label>
+        <input id="spIn" type="text" maxlength="60" autocomplete="off" placeholder="مثلاً: ریاضی" />
+        <div class="mbtns">
+          <button class="b-start" id="spOk">تأیید</button>
+          <button class="b-end" id="spSkip">بدون زیرگروه</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="gmodal" role="dialog" aria-modal="true" aria-labelledby="gmTitle">
+      <div class="mbox">
+        <h3 id="gmTitle">گروه</h3>
+        <label for="gmDir">نوع گروه</label>
+        <select id="gmDir">
+          <option value="up">مثبت: بیشتر بهتره (درس، پروژه، …)</option>
+          <option value="neutral">خنثی: کار حساب نشه (خواب، …)</option>
+          <option value="down">منفی: کمتر بهتره (فیلم، ول‌گردی، …)</option>
+        </select>
+        <div id="gmCapRow">
+          <label for="gmCap">سقف روزانه (دقیقه، اختیاری)</label>
+          <input id="gmCap" type="number" min="0" step="5" placeholder="مثلاً ۶۰" />
+        </div>
+        <div id="gmParentRow">
+          <label for="gmParent">سرگروه <small>(اختیاری؛ گروه‌هایی که سرگروهِ یکسان دارن زیر یک پوشه جمع می‌شن)</small></label>
+          <input id="gmParent" list="gmParents" maxlength="40" placeholder="مثلاً: دانشگاه" autocomplete="off" />
+          <datalist id="gmParents"></datalist>
+        </div>
+        <label class="gmck"><input type="checkbox" id="gmNoSub" /> این گروه زیرگروه نداره (موقع شروع پنجره‌ی زیرگروه باز نشه)</label>
+        <div id="gmSubRow">
+          <label for="gmSubs">زیرگروه‌ها <small>(با ویرگول یا خط جدید جدا کن)</small></label>
+          <textarea id="gmSubs" rows="3" placeholder="مثلاً: ریاضی، فیزیک، شیمی"></textarea>
+        </div>
+        <label class="gmck"><input type="checkbox" id="gmNoLong" /> هشدار «هنوز اینجایی؟» برای این گروه نباشه (مثلاً خواب)</label>
+        <div id="gmLongRow">
+          <label for="gmLong">«هنوز اینجایی؟» بعد از (دقیقه کار) <small>(خالی = حدِ کلی)</small></label>
+          <input id="gmLong" type="number" min="0" step="5" placeholder="مثلاً ۹۰" />
+        </div>
+        <label for="gmBrk">حدِ هر استراحت (دقیقه) <small>(خالی = بدون حد)</small></label>
+        <input id="gmBrk" type="number" min="0" step="5" placeholder="مثلاً ۱۵" />
+        <div id="gmBrkRow">
+          <label for="gmBrkRep">بعد از حد، هر چند دقیقه دوباره هشدار بده؟ <small>(پیش‌فرض ۵)</small></label>
+          <input id="gmBrkRep" type="number" min="1" step="1" placeholder="۵" />
+        </div>
+        <label>رنگ</label>
+        <div id="gmColors"></div>
+        <div class="mbtns">
+          <button class="b-start" id="gmSave">ذخیره</button>
+          <button class="b-end" id="gmName">نام، ادغام، حذف…</button>
+          <button class="b-end" id="gmClose">بستن</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="exmodal" role="dialog" aria-modal="true" aria-labelledby="exTitle">
+      <div class="mbox exbox">
+        <h3 id="exTitle">خروجی روز</h3>
+        <div class="ex-presets" id="exPresets">
+          <button type="button" class="b-end" data-exp="today">امروز</button
+          ><button type="button" class="b-end" data-exp="yest">دیروز</button
+          ><button type="button" class="b-end" data-exp="sel">روز انتخاب‌شده</button
+          ><button type="button" class="b-end" data-exp="7">۷ روز اخیر</button
+          ><button type="button" class="b-end" data-exp="30">۳۰ روز اخیر</button>
+        </div>
+        <div class="ex-dates">
+          <div><label for="exFrom">از تاریخ</label><input id="exFrom" type="date" /></div>
+          <div><label for="exTo">تا تاریخ</label><input id="exTo" type="date" /></div>
+        </div>
+        <label for="exOut">پیش‌نمایش (می‌تونی قبل از کپی ویرایشش کنی)</label>
+        <textarea id="exOut" rows="12" spellcheck="false" dir="auto"></textarea>
+        <div class="ex-info" id="exInfo"></div>
+        <div class="mbtns">
+          <button class="b-start" id="exCopy" type="button">کپی</button>
+          <button class="b-start" id="exDl" type="button">دانلود فایل</button>
+          <button class="b-end" id="exClose" type="button">بستن</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- منوی دایره‌ای پاپ‌اپ‌ها؛ «همه‌ی کارت‌ها» از داخل index.js ثبت می‌شود -->
+    <script src="/dock.js"></script>
+    <script>
+      ZKDock.add({ id: "spirit", icon: "📖", label: "معنویت", key: "KeyS", order: 2, iframe: "/spirit?embed=1", msg: "spirit" });
+      ZKDock.add({ id: "journal", icon: "📝", label: "جورنال روزانه", key: "KeyJ", order: 3, iframe: "/journal?embed=1", msg: "journal" });
+      ZKDock.add({ id: "zehn", icon: "🧠", label: "ذهن‌خوان", key: "KeyZ", order: 3.5, iframe: "/zehn?embed=1", msg: "zehn" });
+      ZKDock.add({ id: "dayplan", icon: "🗓️", label: "برنامه‌ی امروز", key: "KeyD", order: 3.2, iframe: "/dayplan?embed=1", msg: "dayplan" });
+      ZKDock.add({
+        id: "theme", icon: "🎨", label: "ظاهر و تم", key: "KeyT", order: 4,
+        isOpen: function () { var p = document.getElementById("zkt"); return !!p && !p.hidden; },
+        open: function () { var b = document.getElementById("zkt-btn"); if (b && !this.isOpen()) b.click(); },
+        close: function () { var b = document.getElementById("zkt-btn"); if (b && this.isOpen()) b.click(); },
+      });
+    </script>
+    <script src="/zk.js"></script>
+    <script src="/index.js"></script>
+    <script src="/music.js"></script>
+
+    <!-- اندازه‌ی آزادِ پنجره را در --avail می‌ریزد تا دایره‌ها بدون اسکرول جا شوند -->
+    <script>
+      (function () {
+        try {
+          var root = document.documentElement;
+          var layout = document.querySelector(".layout");
+          if (!layout) return;
+          function fit() {
+            var top = layout.getBoundingClientRect().top + window.pageYOffset;
+            var avail = root.clientHeight - top - 14;
+            root.style.setProperty("--avail", Math.max(avail, 300) + "px");
+          }
+          fit();
+          window.addEventListener("resize", fit);
+          window.addEventListener("load", fit);
+          if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+          if (window.ResizeObserver) {
+            var ro = new ResizeObserver(fit);
+            ["header", ".topbar"].forEach(function (sel) {
+              var el = document.querySelector(sel);
+              if (el) ro.observe(el);
+            });
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </body>
+</html>

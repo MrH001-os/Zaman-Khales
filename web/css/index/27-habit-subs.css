@@ -1,0 +1,6 @@
+/* زیرمتریکِ عادت‌های منعطف: ورودی‌های عددی زیر ردیفِ عادت، بعد از ✓ */
+.ts-item .hsub { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 7px; }
+.ts-item .hsub label { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); }
+.ts-item .hsub small { opacity: 0.8; }
+.ts-item .hsub input { width: 72px; min-width: 0; padding: 3px 8px; font: inherit; font-size: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); }
+.ts-item .hsub input:focus-visible { outline: 2px solid var(--c, var(--study)); outline-offset: 1px; }

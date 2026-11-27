@@ -1,0 +1,102 @@
+@media (min-width: 1000px) {
+  
+  .topbar .gchip {
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+  
+  header {
+    margin-bottom: 4px;
+  }
+  header .hrow {
+    gap: 8px;
+  }
+  header .now .nt b {
+    font-size: 24px;
+  }
+  header .now .nt small {
+    font-size: 11px;
+  }
+  header .now #nowD {
+    font-size: 11.5px;
+  }
+  header .spc button, header .spc a {
+    padding: 5px 8px;
+    font-size: 11.5px;
+  }
+  .topbar #tcard {
+    margin-bottom: 0;
+  }
+  
+  .topbar .pad.top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 6px 20px;
+    padding: 7px 16px 11px;
+    text-align: start;
+  }
+  
+  .topbar .pill {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: center;
+  }
+  .topbar .clock {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: center;
+    font-size: 46px;
+    margin: 0;
+    line-height: 1.02;
+    letter-spacing: 0.5px;
+  }
+  
+  .topbar .grp {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    justify-self: stretch;
+    justify-content: flex-start;
+    align-content: center;
+    margin-bottom: 0;
+    padding-inline-start: 0;
+    padding-inline-end: 0;
+    width: 100%;
+    
+    max-width: none;
+  }
+  
+  .topbar #tcard .eyes {
+    position: static;
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: end;
+    align-self: start;
+  }
+  .topbar #tcard .eyes .eye {
+    width: 30px;
+    height: 30px;
+  }
+  
+  .topbar .btnrow {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    justify-content: flex-end;
+    align-content: center;
+    margin: 0;
+    flex: 0 0 auto;
+    max-width: none;
+  }
+  .topbar .btnrow button {
+    flex: 0 0 auto;
+    width: auto;
+    padding: 9px 20px;
+    font-size: 14px;
+  }
+  
+  #tcard.hid .clock {
+    filter: blur(14px);
+    opacity: 0.2;
+  }
+  
+}

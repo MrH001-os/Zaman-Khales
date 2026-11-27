@@ -1,0 +1,4 @@
+/* دکمه‌ی «برنامه‌ی امروز» روی کارتِ هدف (js/index/19-dayplan.js) */
+.ts-goal .gm-plan { margin-top: 8px; font: inherit; font-size: 12.5px; font-weight: 800; padding: 5px 14px; border-radius: 99px; border: 1.5px solid var(--c, var(--study)); background: transparent; color: var(--c, var(--study)); cursor: pointer; }
+.ts-goal .gm-plan:hover { background: color-mix(in srgb, var(--c, var(--study)) 14%, transparent); }
+.ts-goal .gm-plan:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }

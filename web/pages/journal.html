@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>جورنال روزانه — زمان خالص</title>
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/journal.css">
+<script src="/theme.js"></script>
+</head>
+<body>
+<header class="jr-head">
+  <h1>جورنال روزانه</h1>
+  <div class="jr-streak" id="streak"></div>
+  <button type="button" class="jr-x" id="closeBtn" title="بستن" aria-label="بستن" hidden>✕</button>
+  <a class="jr-home" id="homeLink" href="/">‹ زمان خالص</a>
+</header>
+<div class="jr-layout">
+  <main class="jr-main">
+    <div class="jr-daybar">
+      <button type="button" class="btn" id="prev" title="روز قبل" aria-label="روز قبل">›</button>
+      <div class="jr-day" id="dayLabel" aria-live="polite"></div>
+      <button type="button" class="btn" id="next" title="روز بعد" aria-label="روز بعد">‹</button>
+      <button type="button" class="btn" id="todayBtn">امروز</button>
+    </div>
+    <div class="jr-mood" id="mood" role="group" aria-label="نمره‌ی حال و هوای امروز">
+      <span class="jr-mood-cap">حال و هوا</span>
+    </div>
+    <textarea id="text" dir="auto" spellcheck="false" aria-label="متن جورنال این روز"
+      placeholder="امروز چطور گذشت؟ چه کردی، چه حس و حالی داشتی، چه چیزی کار کرد و چه چیزی نه…"></textarea>
+    <div class="jr-foot">
+      <span id="status" class="jr-status" role="status"></span>
+      <span id="count" class="jr-count"></span>
+    </div>
+  </main>
+  <aside>
+    <input type="search" id="search" placeholder="جستجو در جورنال" aria-label="جستجو">
+    <div class="heat" id="heat" aria-hidden="true"></div>
+    <div class="heat-cap">۵ هفته‌ی گذشته</div>
+    <div id="list"></div>
+  </aside>
+</div>
+<script src="/journal.js"></script>
+</body>
+</html>
