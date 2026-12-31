@@ -1,6 +1,6 @@
 # Zaman Khales: functional specification
 
-"Zaman Khales" (زمان خالص, "pure time") is a single-user, local study timer and planner. This document describes the **intended behaviour** of the app, so that it can be rebuilt in another language for Linux and Android. It is based on the code on `main` (commit `43680c2`), changed by the owner's decisions in [section 6](#6-decisions).
+"Zaman Khales" (زمان خالص, "pure time") is a single-user, local study timer and planner. This document describes the **intended behaviour** of the app, so that it can be rebuilt in another language for Linux and Android. It is based on the code on `main` (commit `43680c2`), changed by the owner's decisions in [section 6](#6-decisions). The rebuild **starts with an empty database**; importing data from the old app is out of scope **[D27]**.
 
 A mark such as **[D5]** means decision 5 applies. Where a decision differs from the current code, the current code and its tests are **not** the reference. Points that are still undecided are in [section 7](#7-open-questions).
 
@@ -29,7 +29,7 @@ Contents: [1. Overview](#1-overview) · [2. Features and screens](#2-features-an
 | Alarms | wake the core at a given time even with no screen open; show and close a ringing alarm with Stop and Snooze | 1 s loop in a background service; overlay on the main page | must work with no screen open; see 5.4 for what the old app used |
 | Notifications | show a normal notice | `notify-send`, in-page toast | system notification |
 | Sound | play, loop and stop; give the default sound of an alarm kind | page audio or `paplay`; freedesktop sound files | system audio |
-| File paths | data, backup, image and sound locations | `data/` or `ZK_DATA_DIR` | app storage |
+| File paths | data, backup, image and sound locations; choosing where to save or open an export file | `data/` or `ZK_DATA_DIR` | app storage |
 
 Opening the app (`xdg-open`) and starting it automatically (systemd) are also platform code. Freedesktop sound paths belong to the Linux implementation only.
 
@@ -167,9 +167,9 @@ Presets (today, yesterday, selected day, last 7, last 30) or a date range (maxim
 - Weekly repeat: pick weekdays (default Saturday–Wednesday) and optionally a number of weeks (tasks, events, habits). Without a number it has no end.
 - Validation (`ZK.kindCheck`, `zk/07-kinds.js`): name required; start and end required and different; allowed breaks total less than the length (block: less than count × length); block count and length at least 1; at least one weekday; counter target at least 1 and end date not before start date.
 - Editing one instance of a repeat detaches it from the rule. A rule itself cannot be edited. A detached fixed habit keeps its habit identity for streaks **[D22]**.
-- A sleep habit with a start time after midnight, entered on a day, is the sleep at the **end** of that day (it takes place on the next calendar date) **[D9]**.
+- A sleep habit with a start time from 00:00 up to, but not including, **05:00** **[D32]**, entered on a day, is the sleep at the **end** of that day (it takes place on the next calendar date) **[D9]**. From 05:00 on it takes place on the entered date.
 - Editing a counter keeps history **[D24]** (rule 4.7).
-- Delete: "delete this day", or "delete the whole repeat" (from today; past instances stay). Deleting a counter also deletes its recorded values.
+- Delete: "delete this day", or "delete the whole repeat" (from today; past instances stay). Deleting a counter keeps its history and deactivates it from today **[D33]** (rule 4.7).
 
 ### 2.3 Goals `/goals` (`goals.js`, `goalweek.js`)
 
@@ -184,7 +184,7 @@ Sections, in order:
 
 The Achievements link is removed **[D13]**.
 
-Opening this page permanently removes stored goals that have no deadline, and hides finished goals that have a copy (unless the user chose to keep them visible).
+Opening this page hides finished goals that have a copy (unless the user chose to keep them visible).
 
 ### 2.4 Day layout `/plan` (`plan.js`)
 
@@ -216,7 +216,7 @@ Opening this page permanently removes stored goals that have no deadline, and hi
 
 | Path | Content |
 |---|---|
-| `data.db` | (import rules in 3.5) SQLite, one table `kv(k TEXT PRIMARY KEY, v TEXT, updated INTEGER)`. One row: `k='state'`, `v` = the whole state as JSON; `updated` in seconds |
+| `data.db` | SQLite, one table `kv(k TEXT PRIMARY KEY, v TEXT, updated INTEGER)`. One row: `k='state'`, `v` = the whole state as JSON; `updated` in seconds |
 | `config.json` | Settings (section 5.1 and `docs/CONFIG.md`). Created with all defaults; new keys are added on start; an invalid file is never overwritten; read again on each use |
 | `backups/zaman-YYYYMMDD-HHMMSS.db` | Backups |
 | `bg/<sha1>.jpg/png/webp` | Theme background images. Unused ones older than 24 h are removed at the next upload |
@@ -237,16 +237,16 @@ All keys are optional. `?` marks optional fields. Ids are usually the creation t
 | `groups` | `[{n, c, dir?, cap?, p?, nosub?, subs?, nolong?, long?, brk?, brkrep?}]` |
 | `g`, `sub`, `fid` | selected group, selected subgroup, running flex block id |
 
-Group fields: `n` name (the identifier), `c` colour, `dir` `"neutral"` or `"down"` (absent = positive), `cap` daily minutes for down groups, `p` folder name, `nosub` no subgroups (default true for neutral), `subs` subgroup list, `nolong` disables "are you still there?" (default true for neutral), `long` own work limit in minutes, `brk` break limit, `brkrep` repeat (all 1–1440). Defaults if empty: "درس" `#a8621f` and "پروژه" `#6a4fc9`. New groups take the next unused colour of a 68-colour palette (`zk/14-palette.js`). Old data is migrated on load (`t:"s"/"p"`, session `tag`).
+Group fields: `n` name (the identifier), `c` colour, `dir` `"neutral"` or `"down"` (absent = positive), `cap` daily minutes for down groups, `p` folder name, `nosub` no subgroups (default true for neutral), `subs` subgroup list, `nolong` disables "are you still there?" (default true for neutral), `long` own work limit in minutes, `brk` break limit, `brkrep` repeat (all 1–1440). Defaults if empty: "درس" `#a8621f` and "پروژه" `#6a4fc9`. New groups take the next unused colour of a 68-colour palette (`zk/14-palette.js`).
 
 **Shared keys** (written with `PUT /api/tasks`; the timer write never overwrites them):
 
 | Key | Shape |
 |---|---|
-| `tasks` | `[{id, day, kind?:"task"\|"event"\|"habit", label, note?, color, start, end, bn?, bl?, group?, anyGroup?, bars?:[barId], rid?, tol?, sleep?, goalId?, subject?, auto?, origStart?, origEnd?, moved?}]`. Every instance of one fixed habit must also carry a shared habit id that survives editing (today `rid`, which editing removes) **[D22]** |
+| `tasks` | `[{id, day, kind?:"task"\|"event"\|"habit", label, note?, color, start, end, bn?, bl?, group?, anyGroup?, bars?:[barId], rid?, tol?, sleep?, goalId?, subject?, auto?, origStart?, origEnd?, moved?, hid?}]`. `hid` is the habit id: set on every instance of one fixed habit, and kept when an instance is edited or detached from its rule **[D22]** |
 | `rules` | `[{id, ts:"HH:MM", te:"HH:MM", days[7], from, until\|null, ex:[day], + the task fields}]` |
 | `bars` | `[{id, name, color, range, show}]` |
-| `goals` | `[{id, name, group, color, start, deadline, show?, keep?, next?, copyOf?, metrics:[{id, name, type:"time"\|"count", unit?, target?, sub?}], subjects?:[{name, hours}]}]`. `deadline` is the last day. `subjects` is derived from the time metrics for older code. Very old goals have only `subjects` or `hours` |
+| `goals` | `[{id, name, group, color, start, deadline, show?, keep?, next?, copyOf?, metrics:[{id, name, type:"time"\|"count", unit?, target?, sub?}]}]`. `deadline` is required and is the last day. A goal's **subjects** are its time metrics that have a target, each named by `sub`, else `name` |
 | `ui` | `{cur?, day?, week?: {show?, label?}, pins?:[cardKey], unpins?:[cardKey], opts?:{n:[{n,t,u}], u:[unit]}}`. Card keys: `g<goalId>`, `f<flexId>`, `c<counterId>`, `t<taskId>` |
 | `flex` | `[{id, type:"block"\|"habit", label, note, color, days[7], by, group, count, len, bn, bl, subs?:[{id,name,unit}], from, until\|null}]`. One `id` can have several versions |
 | `flexDone` | `{"<flexId>\|<day>": 1}` |
@@ -258,7 +258,7 @@ Group fields: `n` name (the identifier), `c` colour, `dir` `"neutral"` or `"down
 | `theme` | `{id, custom:[theme]}` |
 | `clog` | append-only log of count metric changes `[{t, g, m, mn, u, d, v, dv}]` |
 
-The unused `xp` key is dropped **[D26]**.
+Pending snoozes (due time, kind, title, text) are stored with the app data, so they survive a restart **[D29]**. The unused `xp` key is dropped **[D26]**.
 
 ### 3.3 Reading, writing and live updates (`zk/handler.py`, `zk/store.py`, `zk/15-sync.js`)
 
@@ -283,24 +283,16 @@ This describes the current web implementation. `POST /api/alarm/*` also needs a 
 
 `localStorage`: `zk2h` clock hidden, `zk2d` details hidden, `zk.bars` bars hidden (`"0"`), `zk.dayplan.asked` day of the last automatic popup, `zk.theme` theme cache, `zk.fxlite` low power. `BroadcastChannel("zk-theme")` syncs the theme between tabs.
 
-### 3.5 Importing an existing `data.db` [D27]
+### 3.5 Export and import of the app's own data [D27]
 
-Read the row `k='state'` of table `kv`, without changing the source file. Theme images are referenced by name, so the `bg/` folder is needed too.
+New in the rebuild: the current app has only the Markdown report (4.11), theme files and database backups.
 
-| Old format | Becomes |
-|---|---|
-| segment `t:"s"` or `t:"p"` | `t:"w"` with group "درس" or "پروژه" |
-| work segment without `g` | the first group |
-| no groups | the two default groups |
-| session `tag` ("subject – rest") | `sub` = text before the dash, the rest is added to the front of `note` |
-| goal with a deadline, `subjects` or `hours` and no `metrics` | time metrics: one per subject with id `"s" + name` (`dayPlan` uses these ids), or for `hours` one that counts all work of the group |
-| goal without a deadline | not imported (the current app hides it and removes it when Goals is opened) |
-| counter without versions | its first version |
-| habit instances with `rid` | habit id = `rid` |
-| edited habit instance that lost `rid` | if `id mod 4096` = (day number of `day`) `mod 4096` and `floor(id / 4096)` is a known rule id or `rid`, use that as habit id |
-| key `xp` | dropped |
+- The user can export the app's data to a file and import it again, on Linux and on Android, for backup and for moving between devices.
+- The export holds the whole state document (3.2), including history, and the theme background images it refers to.
+- Only files written by the new app are imported. Files and databases of the old app are not.
+- Items in a file that cannot be read are skipped and logged **[D7]**.
 
-Items that cannot be read are skipped and logged **[D7]**. Data of removed features (tables `journal` and `spirit`, the other `kv` row) is not used by the rebuild; see section 7, question 7.
+The Markdown report (4.11) is for reading and cannot be imported. Whether import replaces or merges, and whether settings travel with the file, are open (section 7).
 
 ## 4. Calculation rules
 
@@ -321,6 +313,7 @@ Source: `web/js/index/10-timer.js`, `12-actions-today.js`, `14-render.js`, `21-s
 - **Change subgroup** while working: if chosen in the popup that opened with this segment, it applies from the segment start; later, the segment is split.
 - **Start a flex block**: finishes any other running session, creates the group if needed, and starts work with `fid` and with the block name as subgroup, so the time counts for goals while it runs **[D2]**. A subgroup chosen later by the user replaces it. On a break of the same block it just continues.
 - **Rename or merge a group** updates every reference to the old name: recorded and running segments, the selected group, tasks, rules, flex rules and goals **[D3]**. A task, rule or flex rule that used its own name as the group gets the new name in its `group` field, so it still matches. On merge, subgroup lists are combined.
+- **Delete a group**: a group with recorded or running work cannot be deleted, only merged into another (as today). At least one group remains. If goals or tasks (including repeating rules) use the group, the app first asks which group to move them to, moves them, then deletes it **[D34]**. Cancelling deletes nothing. Example: "English" has no recorded work, one goal and two tasks; choosing "Study" moves all three.
 - **Editing a session's subgroup** changes only the work segments of the main subgroup, including segments without their own `sub` (they count as main). Segments of other subgroups stay **[D23]**.
 
 Example: Start at 09:00 (group "درس"), Break at 09:50, Continue at 10:00, End at 10:30 → `segs`: work 09:00–09:50, break 09:50–10:00, work 10:00–10:30; one session 09:00–10:30; work 1 h 20 m, break 10 m.
@@ -402,8 +395,6 @@ Definitions: `s0` = start of the start day, `e0` = end of the deadline day, `t0`
 - Commit 3 h and 20 tests today, then look at 10-11: carried 2 h and 15 tests; `left = 6`; quotas `(20-5-2)/6` = 2.17 h and `ceil((140-45-15)/6)` = 14.
 - Commit only 1 h today instead: warning says later quota rises from 2:17 to `(20-4-1)/6` = 2:30.
 
-Old goals without `metrics` use `subjects` (name, hours) or `hours` with the same time formula.
-
 ### 4.5 Weekly analysis
 
 Source: `zk/17-weekly.js`, `web/js/goalweek.js`.
@@ -457,6 +448,8 @@ Source: `zk/10-counters.js`; server copy `zk/flex.py` (`_counter_info`).
 
 **Versions [D24]**: editing a counter keeps history, in the same way as flex rules. The old version stays in force up to yesterday, and a new version starts today (a version created today is changed in place). A day is always calculated with the version in force on that day (target, unit, range). Recorded values belong to the counter id and are shared by all versions.
 
+**Delete [D33]**: the version in force ends yesterday and no new one starts. From today the counter has no card, progress bar or reminder. Past days still show it, and all recorded values are kept. Example: delete on 10-10 → 10-09 still shows the counter, 10-10 does not.
+
 Example: 70 pages, 10-08 → 10-14; entries 8, 7, and 4 today → total 19, days left 5, quota `ceil((70 - 15)/5)` = 11, lead `15 - 20` = 5 behind. If the target is changed to 100 today, today's quota is `ceil((100 - 15)/5)` = 17, while 10-09 is still shown against 70 (quota `ceil((70 - 8)/6)` = 11).
 
 ### 4.8 Flex blocks, flex habits, capacity
@@ -483,7 +476,7 @@ Source: `zk/11-planning.js` (`planDay`, `nearestFree`), `web/js/plan.js`.
 - For each time subject: `need = plan - max(work done, time already placed)`. Skip below 10 minutes.
 - Split into `n = ceil(need / 90 min)` equal pieces, rounded to 5 minutes, at least 20 minutes.
 - Placement window: today from `now + 5 min` rounded up to 5; other days from 08:00, or 15 minutes after the previous day's sleep if it ends that morning. Ends at 23:30, or 30 minutes before the start of the day's own sleep if that is earlier.
-- **Sleep after midnight [D9]** belongs to the end of the previous calendar date: it never cuts off the date on which its clock time falls. Capacity (4.8) counts it for the day it belongs to.
+- **Sleep after midnight [D9]** (start before 05:00 **[D32]**) belongs to the end of the previous calendar date: it never cuts off the date on which its clock time falls. Capacity (4.8) counts it for the day it belongs to.
 
 Example of [D9]: sleep 01:00–08:00 for Saturday 10-10 means 10-11 01:00–08:00. Layout on 10-10 ends at 23:30; layout on 10-11 starts at 08:15; capacity of 10-10 is 17 h.
 - Keep 5 minutes around every item of the day. Goals take turns, one piece each. Within a goal, subjects are placed in order.
@@ -503,8 +496,7 @@ Source: `zk/13-bars.js`.
 | Today's tasks | weighted % of tasks with `day` = today |
 | This week's tasks | weighted % of tasks starting this week |
 | Custom bar | weighted % of tasks linked to it that start in its range |
-| Goal with metrics | overall %, thin second line = today % (not before start or after deadline) |
-| Old goal | today ÷ quota (hours) |
+| Goal | overall %, thin second line = today % (not before start or after deadline) |
 | Counter | total ÷ target |
 
 Built-in bars can be hidden or renamed; custom bars, goals and counters can be hidden with `show:false`.
@@ -534,7 +526,7 @@ Source of the formulas: `web/js/calendar.js` (`inst`, `gen`, `saveForm`). There 
 - The core generates without any screen open: at start, when a rule changes, and as days pass, so the next 180 days are always filled.
 - Instance id = `rule.id × 4096 + (days since 1970-01-01 mod 4096)`, so generating again adds nothing twice. Rule id = creation time in seconds.
 - With "N weeks", `until` = Friday of the N-th week, counting the current week as the first.
-- An item that crosses midnight belongs to its start day (`day`). A sleep habit that starts after midnight belongs to the previous date **[D9]**.
+- An item that crosses midnight belongs to its start day (`day`). A sleep habit that starts before 05:00 belongs to the previous date **[D9]** **[D32]**.
 
 Example: rule created Saturday 10-10, weekdays Saturday and Monday, 2 weeks → `until` 10-23; instances 10-10, 10-12, 10-17, 10-19.
 
@@ -559,6 +551,7 @@ Current sources: `zk/alarms.py` (rules and delivery), `web/js/index/16-alarm-ove
 | `long_run.work_min` / `break_min` / `repeat_min` | 180 / 60 / 30 (0 = off) |
 | `flex_remind_at`, `counter_remind_at` | `"21:00"` |
 | `alarm.max_sec` | 120 (0 = until stopped) |
+| `alarm.snooze_min` | 10 **[D29]** |
 | `alarm.page_gone_sec` | 6 |
 | `alarm.open_page_if_closed` | true |
 | `alarm.group_break_repeat_min` | 5 |
@@ -586,16 +579,20 @@ How the current Linux app delivers a ringing alarm (the mechanism may differ in 
 - Notices are toasts on the main page (at most 4, 9 s). No page, or no confirmation in 2.5 s → `paplay`.
 - Until the first click or key press, the page warns that the browser may block sound.
 
-There is no "quiet for an hour", no other action button and no alert feed **[D25]**. Snooze details are open (section 7).
+**Snooze [D29]**: stops the sound, closes the alarm on every screen, and raises the same alarm again after `alarm.snooze_min` minutes. It exists on ringing alarms only, not on notices. A pending snooze survives a restart of the app or device.
 
-A key prevents repeats (kind, item, time or repeat number). "Within grace" below means 0 to 60 s after the moment; older events are skipped, for example after suspend. A snoozed alarm is raised again after its delay.
+Example: "task end" rings at 11:00, Snooze at 11:01 → it rings again at 11:11.
+
+There is no "quiet for an hour", no other action button and no alert feed **[D25]**.
+
+A key prevents repeats (kind, item, time or repeat number). "Within grace" below means 0 to 60 s after the moment; older events are skipped, for example after suspend.
 
 ### 5.3 Rules
 
 | Alarm | Fires when | Title / text | Kind |
 |---|---|---|---|
 | Task start | within grace of `start` of any item in `tasks` (task, event, fixed habit **[D19]**), and no work segment is running **[D20]** | «شروع تسک» / label | `task_start` |
-| Task end | within grace of `end` of a task that is **not complete** (below 100 %) **[D20]**, or of a fixed habit **[D19]**. Never for events | «پایان تسک» / label | `task_end` |
+| Task end | within grace of `end` of a task that is **not complete** (below 100 %) **[D20]**, or of a fixed habit **[D19]** that is **not completed** **[D30]**. Never for events | «پایان تسک» / label | `task_end` |
 | Break over (task or block) | see below | «پایان استراحت» | `break_end` |
 | Group break limit | on break at least `brk` minutes, then every `brkrep` (else 5) minutes, at most 201 alarms | «پایان استراحت» / "group — …" | `break_end` |
 | Flex block done | working on a block; today's block work just passed `n × len` (within grace), `1 <= n <= count` | «پایان بلوک» / "name — block n of count" | `task_end` |
@@ -604,11 +601,13 @@ A key prevents repeats (kind, item, time or repeat number). "Within grace" below
 | Counter reminder | at `counter_remind_at`; counters not done and today below quota, one combined message with Persian digits | «سهمیه‌ی امروز» or «هنوز N سهمیه مونده» | `counter_remind` |
 | Are you still there? | running segment longer than the limit | «هنوز اینجایی؟» | `long_run` |
 
-Examples: task 09:00–11:00 with net 100 min. With 100 min of matching work by 11:00 there is no end alarm; with 60 min there is one. A sleep habit 23:00–07:00 alarms at 23:00 (unless work is running) and at 07:00.
+Examples: task 09:00–11:00 with net 100 min. With 100 min of matching work by 11:00 there is no end alarm; with 60 min there is one. A sleep habit 23:00–07:00 alarms at 23:00 (unless work is running); at 07:00 it alarms only if it is not completed.
 
-**Break over (task or block).** The break started at `a`. Take the latest-started task with `start <= a < end`; **events are ignored [D5]**. If there is none, take the flex block of `cur.fid`. If the chosen one has `bl > 0`, fire at `a + bl`, then every `break_repeat_sec`, **at most `break_repeat_max` alarms in total** (10 = the first and 9 repeats) **[D16]**. First text: "break k of bn is over" or "this break is outside the allowance" (`k` = 1 + earlier breaks in the task window, or of this block today). Later: "you are still on break".
+**Completed habit at its end time [D30]**: it started on time (first work no later than `start + tol`) and the work so far is at least 80 % of the planned length (rules 2 and 5 of 4.6). The final result `ok` is only known after `end + tol`, so it cannot be used here (see section 7). Example: sleep 23:00–07:00, timer 23:20–07:00 = 7 h 40 m ≥ 6 h 24 m → no end alarm. Timer 23:20–04:00 = 4 h 40 m → end alarm.
 
-Example: task 09:00–12:00, `bl` 10; break from 10:00 → alarms at 10:10, 10:13, … 10:37. An event 09:30–11:00 changes nothing.
+**Break over (task or block).** The break started at `a`. Take the latest-started task with `start <= a < end`; **events [D5] and fixed habits [D31] are ignored**. If there is none, take the flex block of `cur.fid`. If the chosen one has `bl > 0`, fire at `a + bl`, then every `break_repeat_sec`, **at most `break_repeat_max` alarms in total** (10 = the first and 9 repeats) **[D16]**. First text: "break k of bn is over" or "this break is outside the allowance" (`k` = 1 + earlier breaks in the task window, or of this block today). Later: "you are still on break".
+
+Example: task 09:00–12:00, `bl` 10; break from 10:00 → alarms at 10:10, 10:13, … 10:37. An event or a habit 09:30–11:00 changes nothing.
 
 **Fallback [D6].** If the chosen task or block has no break limit (`bl = 0`), or there is none, the group break limit applies. Example: inside a task with `bl = 0`, on a break from a block with `bl = 10`, group `brk` 15, break from 10:00 → first alarm at 10:15.
 
@@ -680,7 +679,7 @@ The owner's answers to the questions raised about the code. "Change" means the c
 | 16 | `break_repeat_max` = 10 alarms in total | keep | 5.3 |
 | 17 | The empty-summary message is right; the test is wrong | keep; fix the test | below |
 | 18 | Keep the behaviour after the cleanup commit | keep | 4.1, 5.3, 5.4 |
-| 19 | Fixed habits have start and end alarms | keep | 5.3 |
+| 19 | Fixed habits have start and end alarms (no end alarm when completed, D30) | keep | 5.3 |
 | 20 | No end alarm for completed tasks; keep start suppression | change (end) | 5.3 |
 | 21 | Daily caps are display only | keep | 4.2 |
 | 22 | Habit streaks match by ID | change | 3.2, 4.6 |
@@ -688,8 +687,15 @@ The owner's answers to the questions raised about the code. "Change" means the c
 | 24 | Counters are versioned and keep history | change | 3.2, 4.7 |
 | 25 | Alarms have only Stop and Snooze; no mute, other buttons or feed | change (Snooze is new on screen) | 5.2 |
 | 26 | Drop `xp`, the `/alarm` page and the hidden task form | change | 2, 3 |
-| 27 | Import existing `data.db`, including old formats | new | 3.5 |
+| 27 | Start with an empty database; no import from the old app. Keep export and import of the new app's own data (replaces the earlier decision to import `data.db`) | new | 3.5 |
 | 28 | Android and Linux now, Windows possible later, platform interfaces | new | 1.2 |
+| 29 | Snooze: 10 minutes, configurable, alarms only, survives restart | change | 3.2, 5.1, 5.2 |
+| 30 | No end alarm for a completed habit | change | 5.3 |
+| 31 | Habits do not suppress break alarms | change | 5.3 |
+| 32 | The day cut-off (for sleep after midnight) is 05:00 | change | 2.2, 4.9, 4.13 |
+| 33 | Deleting a counter keeps its history and deactivates it from today | change | 2.2, 4.7 |
+| 34 | Before deleting a group used by goals or tasks, ask where to move them | change | 4.1 |
+| 35 | Old journal data is not needed | keep | - |
 
 **D17, test to correct**: `test_summary_box_shows_the_commitment_of_the_selected_future_day` (`tests/test_ui_dayplan.py`) must accept the message «برای این روز تعهدی نبسته‌ای» on a day without commitments. The test itself has not been changed.
 
@@ -697,10 +703,11 @@ The owner's answers to the questions raised about the code. "Change" means the c
 
 Not covered by the decisions above.
 
-1. **Snooze**: how many minutes; on ringing alarms only or also on normal notices; must it survive a restart? The removed phone app used 10 minutes (task start), 5 (task end, break) and 30 (reminders), had none for "are you still there?", and forgot snoozes on restart.
-2. **Completed habits**: D20 is applied to tasks only, so a successful fixed habit still has its end alarm (D19). Is that right?
-3. **Habits and break limits**: a fixed habit that starts after a task and covers the break start hides the task's limit, as events did. Should habits be ignored too?
-4. **Sleep after midnight**: up to which clock time does a start count as "after midnight" (for example 05:00 or 12:00)? Should existing sleep entries with such a time move to the next date on import?
-5. **Deleting a counter**: the current app also deletes its recorded values. With versioning (D24), should deletion keep the past, as flex rules do?
-6. **Deleting a group**: the current app allows it when the group has no recorded work, even if goals, tasks or flex rules use the name. What should happen to them?
-7. **Removed features' data**: an old `data.db` may still hold journal and other entries. Should they be carried over? The spec does not import them.
+1. **Completed habit and waking up**: with D30 as defined in 5.3, sleep tracked with the timer has no 07:00 alarm once 80 % is reached, so it cannot serve as a wake-up alarm. Is that wanted, and is 80 % the right meaning of "completed"?
+2. **Day cut-off**: D32 is applied only to sleep entered after midnight. Days, statistics and quotas still change at 00:00. Did you mean the whole app's day to run from 05:00 to 05:00?
+3. **"Are you still there?" during a habit**: it stays silent during a fixed habit of the same group, on breaks too. Does D31 cover this alarm?
+4. **Snooze and repeats**: break alarms repeat every 3 minutes, so the next repeat rings before a 10 minute snooze ends. Should Snooze hold back the repeats?
+5. **Snooze after the fact**: should a snoozed alarm still ring if its reason is gone (for example the break has ended)? If the app was not running when it came due, should it ring at the next start?
+6. **Import**: should it replace all data or merge with it?
+7. **Export content**: should settings (`config.json`; sound paths differ between devices) and pending snoozes be included?
+8. **Deleting a group**: should flex rules that use it be moved in the same step?
