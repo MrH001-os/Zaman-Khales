@@ -7,6 +7,7 @@ The Python/web code is the old app, kept for reference until the last phase.
 - Commit and push to `Rebuild` only, never `main`.
 - One plan step at a time: push, say what to check, stop.
 - Never commit a keystore. CI signs with the repository secrets.
+- Do not run an Android emulator. Device behaviour is tested by the owner on his phone, using the on-device alarm log.
 
 ## Checks (from the repository root)
     flutter pub get --enforce-lockfile

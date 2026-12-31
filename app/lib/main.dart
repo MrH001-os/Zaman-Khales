@@ -1,9 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-const buildNumber = String.fromEnvironment(
-  'BUILD_NUMBER',
-  defaultValue: 'local',
-);
+import 'alarm_test_page.dart';
 
 void main() => runApp(const ZamanKhalesApp());
 
@@ -18,15 +15,7 @@ class ZamanKhalesApp extends StatelessWidget {
       supportedLocales: const [Locale('fa')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: ThemeData(fontFamily: 'Vazirmatn', brightness: Brightness.dark),
-      home: Scaffold(
-        appBar: AppBar(title: const Text('زمان خالص')),
-        body: const Center(
-          child: Text(
-            'مرحله‌ی ۱الف\nساخت شماره‌ی $buildNumber',
-            textAlign: TextAlign.center,
-          ),
-        ),
-      ),
+      home: const AlarmTestPage(),
     );
   }
 }
