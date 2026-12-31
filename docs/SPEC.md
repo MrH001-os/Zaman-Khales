@@ -606,7 +606,7 @@ Any button marked the item done and stopped the computer alarm. "End" was refuse
 3. **Renaming a group (reproduced)** updates history but not goals, tasks or flex rules that use the old name, so they stop matching. Should rename and merge update them?
 4. **Locked group switch (reproduced)** opens the end dialog even for "no subgroups" groups. A normal End does not. Which is right?
 5. **An event hides a task's break limit (reproduced).** If an event starts later than the running task and covers the break start, no "break over" alarm fires. Should events be ignored here?
-6. **Total silence on a break (reproduced).** Inside a task with `bl = 0`, working on a flex block with `bl > 0`: neither the block limit nor the group limit fires. Which should apply?
+6. **Total silence on a break (reproduced).** On a break from a flex block with `bl > 0`, inside a task with `bl = 0`: neither the block limit nor the group limit fires. Which should apply?
 7. **One broken task stops later alarms (reproduced).** A task without `start` makes the whole alarm check fail during a break. The task start and end loop skips such items. Should every rule skip them?
 8. **Critical alarm without a sound (reproduced)** gives only a desktop notification, no overlay. `CONFIG.md` says `critical` is the full alarm. Intended?
 9. **Sleep that starts after midnight (reproduced).** A sleep habit at 01:00 makes automatic layout place nothing for that day, because the day must end 30 minutes before it. What should happen?
