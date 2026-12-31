@@ -2,9 +2,9 @@
 
 "Zaman Khales" (زمان خالص, "pure time") is a single-user, local study timer and planner. This document describes the **intended behaviour** of the app, so that it can be rebuilt in another language for Linux and Android. It is based on the code on `main` (commit `43680c2`), changed by the owner's decisions in [section 6](#6-decisions). The rebuild **starts with an empty database**; importing data from the old app is out of scope **[D27]**.
 
-A mark such as **[D5]** means decision 5 applies. Where a decision differs from the current code, the current code and its tests are **not** the reference. Points that are still undecided are in [section 7](#7-open-questions).
+A mark such as **[D5]** means decision 5 applies. Where a decision differs from the current code, the current code and its tests are **not** the reference. Minor points that were not decided are recorded as assumptions in [section 7](#7-assumptions).
 
-Contents: [1. Overview](#1-overview) · [2. Features and screens](#2-features-and-screens) · [3. Data model](#3-data-model) · [4. Calculation rules](#4-calculation-rules) · [5. Alarms and notifications](#5-alarms-and-notifications) · [6. Decisions](#6-decisions) · [7. Open questions](#7-open-questions)
+Contents: [1. Overview](#1-overview) · [2. Features and screens](#2-features-and-screens) · [3. Data model](#3-data-model) · [4. Calculation rules](#4-calculation-rules) · [5. Alarms and notifications](#5-alarms-and-notifications) · [6. Decisions](#6-decisions) · [7. Assumptions](#7-assumptions)
 
 ## 1. Overview
 
@@ -258,7 +258,7 @@ Group fields: `n` name (the identifier), `c` colour, `dir` `"neutral"` or `"down
 | `theme` | `{id, custom:[theme]}` |
 | `clog` | append-only log of count metric changes `[{t, g, m, mn, u, d, v, dv}]` |
 
-Pending snoozes (due time, kind, title, text) are stored with the app data, so they survive a restart **[D29]**. The unused `xp` key is dropped **[D26]**.
+Pending snoozes (due time, kind, title, text and, for "break over", which break) are stored with the app data, so they survive a restart **[D29]**. The unused `xp` key is dropped **[D26]**.
 
 ### 3.3 Reading, writing and live updates (`zk/handler.py`, `zk/store.py`, `zk/15-sync.js`)
 
@@ -288,11 +288,12 @@ This describes the current web implementation. `POST /api/alarm/*` also needs a 
 New in the rebuild: the current app has only the Markdown report (4.11), theme files and database backups.
 
 - The user can export the app's data to a file and import it again, on Linux and on Android, for backup and for moving between devices.
-- The export holds the whole state document (3.2), including history, and the theme background images it refers to.
+- The export holds the whole state document (3.2), including history, the theme background images it refers to, and the settings (`config.json`). It does **not** hold pending snoozes **[D40]**.
+- Import **replaces** all data and settings; it does not merge. The app first asks for confirmation, then makes an automatic backup of the current data, then replaces it **[D39]**.
 - Only files written by the new app are imported. Files and databases of the old app are not.
 - Items in a file that cannot be read are skipped and logged **[D7]**.
 
-The Markdown report (4.11) is for reading and cannot be imported. Whether import replaces or merges, and whether settings travel with the file, are open (section 7).
+The Markdown report (4.11) is for reading and cannot be imported.
 
 ## 4. Calculation rules
 
@@ -313,7 +314,7 @@ Source: `web/js/index/10-timer.js`, `12-actions-today.js`, `14-render.js`, `21-s
 - **Change subgroup** while working: if chosen in the popup that opened with this segment, it applies from the segment start; later, the segment is split.
 - **Start a flex block**: finishes any other running session, creates the group if needed, and starts work with `fid` and with the block name as subgroup, so the time counts for goals while it runs **[D2]**. A subgroup chosen later by the user replaces it. On a break of the same block it just continues.
 - **Rename or merge a group** updates every reference to the old name: recorded and running segments, the selected group, tasks, rules, flex rules and goals **[D3]**. A task, rule or flex rule that used its own name as the group gets the new name in its `group` field, so it still matches. On merge, subgroup lists are combined.
-- **Delete a group**: a group with recorded or running work cannot be deleted, only merged into another (as today). At least one group remains. If goals or tasks (including repeating rules) use the group, the app first asks which group to move them to, moves them, then deletes it **[D34]**. Cancelling deletes nothing. Example: "English" has no recorded work, one goal and two tasks; choosing "Study" moves all three.
+- **Delete a group**: a group with recorded or running work cannot be deleted, only merged into another (as today). At least one group remains. If goals, tasks (including repeating rules) or flex rules use the group, the app first asks which group to move them to, moves them, then deletes it **[D34]**. Cancelling deletes nothing. Example: "English" has no recorded work, one goal, two tasks and one flex rule; choosing "Study" moves all four.
 - **Editing a session's subgroup** changes only the work segments of the main subgroup, including segments without their own `sub` (they count as main). Segments of other subgroups stay **[D23]**.
 
 Example: Start at 09:00 (group "درس"), Break at 09:50, Continue at 10:00, End at 10:30 → `segs`: work 09:00–09:50, break 09:50–10:00, work 10:00–10:30; one session 09:00–10:30; work 1 h 20 m, break 10 m.
@@ -583,6 +584,10 @@ How the current Linux app delivers a ringing alarm (the mechanism may differ in 
 
 Example: "task end" rings at 11:00, Snooze at 11:01 → it rings again at 11:11.
 
+- **Break repeats are held back [D37]**: from Snooze until the snoozed alarm is due, no other "break over" alarm (task, block or group limit) rings for that break. Repeats continue after the snoozed ring. Example: break alarm at 10:10, Snooze at 10:11 → nothing at 10:13, 10:16 or 10:19; it rings at 10:21, then at 10:24, 10:27, …
+- **Break ended [D38]**: a snoozed "break over" alarm is dropped if that break is no longer running.
+- **App closed [D38]**: a snooze that came due while the app or device was off rings at the next start, however late (the grace period does not apply). The only exception is an ended break.
+
 There is no "quiet for an hour", no other action button and no alert feed **[D25]**.
 
 A key prevents repeats (kind, item, time or repeat number). "Within grace" below means 0 to 60 s after the moment; older events are skipped, for example after suspend.
@@ -592,7 +597,7 @@ A key prevents repeats (kind, item, time or repeat number). "Within grace" below
 | Alarm | Fires when | Title / text | Kind |
 |---|---|---|---|
 | Task start | within grace of `start` of any item in `tasks` (task, event, fixed habit **[D19]**), and no work segment is running **[D20]** | «شروع تسک» / label | `task_start` |
-| Task end | within grace of `end` of a task that is **not complete** (below 100 %) **[D20]**, or of a fixed habit **[D19]** that is **not completed** **[D30]**. Never for events | «پایان تسک» / label | `task_end` |
+| Task end | within grace of `end` of **every** task and fixed habit, sleep included, **completed or not** **[D19]** **[D30]**. Never for events | «پایان تسک» / label | `task_end` |
 | Break over (task or block) | see below | «پایان استراحت» | `break_end` |
 | Group break limit | on break at least `brk` minutes, then every `brkrep` (else 5) minutes, at most 201 alarms | «پایان استراحت» / "group — …" | `break_end` |
 | Flex block done | working on a block; today's block work just passed `n × len` (within grace), `1 <= n <= count` | «پایان بلوک» / "name — block n of count" | `task_end` |
@@ -601,9 +606,7 @@ A key prevents repeats (kind, item, time or repeat number). "Within grace" below
 | Counter reminder | at `counter_remind_at`; counters not done and today below quota, one combined message with Persian digits | «سهمیه‌ی امروز» or «هنوز N سهمیه مونده» | `counter_remind` |
 | Are you still there? | running segment longer than the limit | «هنوز اینجایی؟» | `long_run` |
 
-Examples: task 09:00–11:00 with net 100 min. With 100 min of matching work by 11:00 there is no end alarm; with 60 min there is one. A sleep habit 23:00–07:00 alarms at 23:00 (unless work is running); at 07:00 it alarms only if it is not completed.
-
-**Completed habit at its end time [D30]**: it started on time (first work no later than `start + tol`) and the work so far is at least 80 % of the planned length (rules 2 and 5 of 4.6). The final result `ok` is only known after `end + tol`, so it cannot be used here (see section 7). Example: sleep 23:00–07:00, timer 23:20–07:00 = 7 h 40 m ≥ 6 h 24 m → no end alarm. Timer 23:20–04:00 = 4 h 40 m → end alarm.
+Examples: a task 09:00–11:00 alarms at 11:00, whether 100 or 60 minutes of work were done. A sleep habit 23:00–07:00 alarms at 23:00 (unless work is running) and always at 07:00, so it wakes the user. Completion, the 80 % rule and streaks (4.6) have no effect on this alarm.
 
 **Break over (task or block).** The break started at `a`. Take the latest-started task with `start <= a < end`; **events [D5] and fixed habits [D31] are ignored**. If there is none, take the flex block of `cur.fid`. If the chosen one has `bl > 0`, fire at `a + bl`, then every `break_repeat_sec`, **at most `break_repeat_max` alarms in total** (10 = the first and 9 repeats) **[D16]**. First text: "break k of bn is over" or "this break is outside the allowance" (`k` = 1 + earlier breaks in the task window, or of this block today). Later: "you are still on break".
 
@@ -618,7 +621,7 @@ Example: task 09:00–12:00, `bl` 10; break from 10:00 → alarms at 10:10, 10:1
 - Limit: `work_min` or `break_min`; repeat every `repeat_min`.
 - A group's `long` replaces the work limit and is also the repeat interval **[D18]**.
 - A group with `brk` is not checked during breaks.
-- Silent while a fixed habit of the same group is in `[start - tol, end + tol]`.
+- Fixed habits, sleep included, do **not** silence this alarm **[D36]**. Only `nolong` turns it off (and a group `brk` replaces the break check).
 
 Examples: work from 08:00 → 11:00, 11:30, 12:00, …; break from 08:00 → 09:00, 09:30, …; group `long` 45, work from 08:00 → 08:45, 09:30, 10:15. Group `brk` 15, break from 10:00 → 10:15, 10:20, 10:25, …
 
@@ -679,8 +682,8 @@ The owner's answers to the questions raised about the code. "Change" means the c
 | 16 | `break_repeat_max` = 10 alarms in total | keep | 5.3 |
 | 17 | The empty-summary message is right; the test is wrong | keep; fix the test | below |
 | 18 | Keep the behaviour after the cleanup commit | keep | 4.1, 5.3, 5.4 |
-| 19 | Fixed habits have start and end alarms (no end alarm when completed, D30) | keep | 5.3 |
-| 20 | No end alarm for completed tasks; keep start suppression | change (end) | 5.3 |
+| 19 | Fixed habits, sleep included, have start and end alarms | keep | 5.3 |
+| 20 | Keep start suppression (its earlier "no end alarm for completed tasks" is replaced by D30) | keep | 5.3 |
 | 21 | Daily caps are display only | keep | 4.2 |
 | 22 | Habit streaks match by ID | change | 3.2, 4.6 |
 | 23 | Editing a session's subgroup changes only main-subgroup segments | change | 4.1 |
@@ -690,24 +693,35 @@ The owner's answers to the questions raised about the code. "Change" means the c
 | 27 | Start with an empty database; no import from the old app. Keep export and import of the new app's own data (replaces the earlier decision to import `data.db`) | new | 3.5 |
 | 28 | Android and Linux now, Windows possible later, platform interfaces | new | 1.2 |
 | 29 | Snooze: 10 minutes, configurable, alarms only, survives restart | change | 3.2, 5.1, 5.2 |
-| 30 | No end alarm for a completed habit | change | 5.3 |
+| 30 | Every task and fixed habit rings its end alarm, completed or not. Habit success and streaks are unchanged | keep | 5.3 |
 | 31 | Habits do not suppress break alarms | change | 5.3 |
-| 32 | The day cut-off (for sleep after midnight) is 05:00 | change | 2.2, 4.9, 4.13 |
+| 32 | The 05:00 cut-off applies to sleep after midnight only; statistics and quotas change day at 00:00 | change | 2.2, 4.9, 4.13 |
 | 33 | Deleting a counter keeps its history and deactivates it from today | change | 2.2, 4.7 |
-| 34 | Before deleting a group used by goals or tasks, ask where to move them | change | 4.1 |
+| 34 | Before deleting a group used by goals, tasks or flex rules, ask where to move them | change | 4.1 |
 | 35 | Old journal data is not needed | keep | - |
+| 36 | Habits do not silence "are you still there?" | change | 5.3 |
+| 37 | Snooze also holds back break repeats | change | 5.2 |
+| 38 | Drop a snoozed break alarm if the break has ended; a snooze due while the app was closed still rings | change | 5.2 |
+| 39 | Import replaces all data, after confirmation and an automatic backup | new | 3.5 |
+| 40 | Export includes settings, not pending snoozes | new | 3.5 |
 
 **D17, test to correct**: `test_summary_box_shows_the_commitment_of_the_selected_future_day` (`tests/test_ui_dayplan.py`) must accept the message «برای این روز تعهدی نبسته‌ای» on a day without commitments. The test itself has not been changed.
 
-## 7. Open questions
+## 7. Assumptions
 
-Not covered by the decisions above.
+The simplest behaviour was chosen for these minor points. None of them blocks phase 1 (alarms); change any that is wrong.
 
-1. **Completed habit and waking up**: with D30 as defined in 5.3, sleep tracked with the timer has no 07:00 alarm once 80 % is reached, so it cannot serve as a wake-up alarm. Is that wanted, and is 80 % the right meaning of "completed"?
-2. **Day cut-off**: D32 is applied only to sleep entered after midnight. Days, statistics and quotas still change at 00:00. Did you mean the whole app's day to run from 05:00 to 05:00?
-3. **"Are you still there?" during a habit**: it stays silent during a fixed habit of the same group, on breaks too. Does D31 cover this alarm?
-4. **Snooze and repeats**: break alarms repeat every 3 minutes, so the next repeat rings before a 10 minute snooze ends. Should Snooze hold back the repeats?
-5. **Snooze after the fact**: should a snoozed alarm still ring if its reason is gone (for example the break has ended)? If the app was not running when it came due, should it ring at the next start?
-6. **Import**: should it replace all data or merge with it?
-7. **Export content**: should settings (`config.json`; sound paths differ between devices) and pending snoozes be included?
-8. **Deleting a group**: should flex rules that use it be moved in the same step?
+**Alarms**
+
+1. Only "break over" alarms are held back by Snooze. Other alarms, including new ones of other kinds, ring as usual.
+2. `break_repeat_max` counts automatic break alarms that actually rang. Held-back repeats and snoozed rings do not count.
+3. A break has ended when that break segment is no longer running. A later break is a different one.
+4. If several snoozes are overdue at start, they are raised in due order. As usual a new alarm replaces the ringing one, so the last one keeps ringing; each still shows its notification.
+5. An alarm that stops by itself (`max_sec`) is not snoozed. This includes the wake-up alarm of a sleep habit: it has no special rule and stops after `max_sec` (120 s by default).
+
+**Export and import**
+
+6. If the backup fails or the file cannot be read, nothing is replaced. Unreadable single items are skipped (D7).
+7. The backup made before an import holds the same content as an export.
+8. Import clears pending snoozes.
+9. An imported sound path that does not exist on this device falls back to the default sound (5.1).
