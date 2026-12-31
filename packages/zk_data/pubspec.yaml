@@ -1,0 +1,10 @@
+name: zk_data
+description: SQLite storage. Pure Dart.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  zk_core:

@@ -1,0 +1,14 @@
+name: zaman_khales_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.14.4
+
+workspace:
+  - app
+  - packages/zk_core
+  - packages/zk_data
+  - linux_daemon
+
+dev_dependencies:
+  lints: ^6.0.0

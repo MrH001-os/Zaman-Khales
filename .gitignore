@@ -7,3 +7,13 @@ tests/_parity_fixture.json
 data/
 config.json
 *.db
+
+.dart_tool/
+build/
+
+# signing keys are never committed
+*.jks
+*.keystore
+*.p12
+*.b64
+key.properties

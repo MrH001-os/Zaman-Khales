@@ -1,0 +1,11 @@
+name: linux_daemon
+description: Background alarm process for Linux. Pure Dart.
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  zk_core:
+  zk_data:
