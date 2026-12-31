@@ -294,7 +294,7 @@ class TestControls(UITestCase):
         self.page.click('#navBtn')
         self.page.wait_for_selector('#navPop', state='visible')
         hrefs = self.page.eval_on_selector_all('#navPop a', 'els => els.map(e => e.getAttribute("href"))')
-        self.assertEqual(hrefs, ['/goals', '/analysis', '/plan', '/xp', '/achievements', '/calendar', '/aiplan', '/phone'])
+        self.assertEqual(hrefs, ['/goals', '/plan', '/calendar'])
         for i in ('exBtn', 'barsBtn', 'detail'):                        # خروجی، نوارها و جزئیات هم داخل منو هستند
             self.assertTrue(self.page.is_visible('#navPop #' + i), i)
         self.assertEqual(self.page.locator('header .spc > button, header .spc > .navm ~ *').count(), 0)
@@ -324,97 +324,13 @@ class TestLiveSync(UITestCase):
         self.assertEqual(self.errors, [])
 
 
-class TestThemeFx(UITestCase):
-    """جلوه‌های درخشان تم (ماه، شفق، برق کادرها، درخشش متن، نفسِ نور): پاک‌سازی ورودی، ساخت و حذف لایه‌ها."""
-
-    def test_clean_clamps_and_presets_enable_effects(self):
-        self.open()
-        live = self.page.evaluate(
-            "ZKTheme.clean({live:{moon:{on:true,sz:999,op:-5,mv:'x'},aurora:{c0:'red',op:1e9},"
-            "shine:{n:0,gap:1},glint:{sp:'a'},breath:'zz'}}).live")
-        self.assertEqual((live['moon']['sz'], live['moon']['op'], live['moon']['mv']), (20, 10, 'clock'))
-        self.assertEqual((live['aurora']['c0'], live['aurora']['op']), ('#5b4bd6', 90))
-        self.assertEqual((live['shine']['n'], live['shine']['gap']), (1, 15))
-        self.assertEqual((live['glint']['sp'], live['breath']['on']), (5, False))
-        on = self.page.evaluate("ZKTheme.presets.filter(p=>p.id==='zehn')[0].live")
-        self.assertTrue(all(on[k]['on'] for k in ('moon', 'aurora', 'shine', 'glint', 'breath')))
-
-    def test_layers_appear_and_disappear_with_theme(self):
-        self.open()
-        self.page.evaluate("ZKTheme.use('zehn')")
-        self.page.wait_for_selector('#zkmoon', state='attached')
-        self.assertEqual(self.page.locator('#zkaurora').count(), 1)
-        self.assertTrue(self.page.evaluate("document.documentElement.hasAttribute('data-breath')"))
-        self.page.evaluate("ZKTheme.use('forest')")
-        self.assertEqual((self.page.locator('#zkmoon').count(), self.page.locator('#zkaurora').count()), (0, 0))
-        self.assertFalse(self.page.evaluate("document.documentElement.hasAttribute('data-breath')"))
-        self.assertEqual(self.errors, [])
 
 
-class TestZehnWidget(UITestCase):
-    """ویجتِ ذهن‌خوان کنار تایمر (js/index/18-zehn-widget.js): اهداف و افکار را از /api/zehn می‌چرخاند."""
-    GOALS = {'focus': 'محور آزمایشی', 'today': 'هدف امروز آزمایشی', 'week': '', 'months': ''}
-
-    def put_zehn(self, goals, thoughts=()):
-        req = urllib.request.Request(self.url + '/api/zehn', method='PUT', headers={'X-ZK': '1'},
-                                     data=json.dumps({'goals': goals, 'thoughts': list(thoughts)}).encode())
-        urllib.request.urlopen(req).read()
-
-    def kinds(self):
-        return self.page.evaluate("[...document.querySelectorAll('.zw-dot')].length")
-
-    def test_empty_state_invites_to_write(self):
-        self.open()
-        self.assertEqual(self.page.inner_text('#zwK'), 'ذهن‌خوان')
-        self.assertEqual(self.kinds(), 0)
-        self.assertEqual(self.errors, [])
-
-    def test_goals_and_thoughts_are_shown_and_selectable(self):
-        self.put_zehn(self.GOALS, [
-            {'id': 1, 'text': 'فکر ستاره‌دار', 'ts': 2, 'done': False, 'star': True},
-            {'id': 2, 'text': 'فکر بسته‌شده', 'ts': 3, 'done': True, 'star': True},
-            {'id': 3, 'text': 'فکر معمولی', 'ts': 1, 'done': False, 'star': False}])
-        self.open()
-        self.page.wait_for_function("document.querySelectorAll('.zw-dot').length === 4")   # دو هدف + دو فکر باز (بسته‌شده نه)
-        self.assertEqual(self.page.inner_text('#zwK'), 'محور اصلی')
-        self.assertEqual(self.page.inner_text('#zwT'), 'محور آزمایشی')
-        self.page.click('.zw-dot[data-i="2"]')
-        self.page.wait_for_function("document.getElementById('zwK').textContent === 'فکر مهم'")
-        self.assertIn('فکر ستاره‌دار', self.page.inner_text('#zwT'))
-        self.assertNotIn('فکر بسته‌شده', self.page.inner_text('#zw'))
-        self.assertEqual(self.errors, [])
-
-    def test_display_choice_persists_across_reload(self):
-        self.put_zehn(self.GOALS)
-        self.open()
-        self.page.wait_for_function("document.getElementById('zwT').textContent === 'محور آزمایشی'")
-        self.page.click('#zwC')
-        self.page.uncheck('#zwM input[data-p=focus]')
-        self.page.wait_for_function("document.getElementById('zwK').textContent === 'هدف امروز'")
-        self.open()
-        self.page.wait_for_function("document.getElementById('zwK').textContent === 'هدف امروز'")
-        self.page.click('#zwC')
-        self.assertFalse(self.page.is_checked('#zwM input[data-p=focus]'))
-
-    def test_refreshes_when_zehn_changes_and_click_opens_popup(self):
-        self.put_zehn(self.GOALS)
-        self.open()
-        self.page.wait_for_function("document.getElementById('zwT').textContent === 'محور آزمایشی'")
-        self.put_zehn({'focus': 'متن تازه', 'today': '', 'week': '', 'months': ''})
-        self.page.evaluate("window.dispatchEvent(new Event('focus'))")
-        self.page.wait_for_function("document.getElementById('zwT').textContent === 'متن تازه'")
-        self.page.click('#zwB')
-        self.page.wait_for_selector('.ifpop.show', timeout=3000)
-
-    def test_hidden_on_narrow_screens(self):
-        self.page.set_viewport_size({'width': 800, 'height': 900})
-        self.open()
-        self.assertFalse(self.page.is_visible('#zw'))
 
 
 class TestAllPagesLoad(UITestCase):
     def test_every_page_loads_without_js_errors(self):
-        for path in ('/', '/calendar', '/goals', '/plan', '/xp', '/analysis', '/alarm', '/spirit', '/journal', '/zehn', '/dayplan', '/achievements', '/phone', '/aiplan'):
+        for path in ('/', '/calendar', '/goals', '/plan', '/alarm', '/spirit', '/journal', '/zehn', '/dayplan', '/achievements', '/phone', '/aiplan'):
             with self.subTest(path=path):
                 self.errors.clear()
                 self.open(path)
@@ -423,7 +339,7 @@ class TestAllPagesLoad(UITestCase):
 
     def test_static_assets_are_served(self):
         for path in ('/zk.js', '/theme.js', '/index.js', '/index.css', '/calendar.js', '/calendar.css',
-                     '/goals.js', '/goals.css', '/xp.js', '/xp.css', '/plan.js', '/analysis.js', '/alarm.js', '/journal.js', '/journal.css', '/zehn.js', '/zehn.css', '/dayplan.js', '/dayplan.css', '/dock.js', '/dock.css'):
+                     '/goals.js', '/goals.css', '/plan.js', '/alarm.js', '/dayplan.js', '/dayplan.css', '/dock.js', '/dock.css'):
             with self.subTest(path=path):
                 r = urllib.request.urlopen(self.url + path)
                 self.assertEqual(r.status, 200)

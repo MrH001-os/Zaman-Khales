@@ -15,9 +15,7 @@ FALLBACK_SOUND = SND + 'complete.oga'
 BG_DIR = os.path.join(os.path.dirname(DB), 'bg')
 BG_TYPES = {'jpg': 'image/jpeg', 'png': 'image/png', 'webp': 'image/webp'}
 BG_MAX = 8_000_000
-# موسیقی: فایل‌های محلی داخل پوشه‌ی music کنار دیتابیس (پلیر صفحه‌ی اصلی)
-MUSIC_DIR = os.path.join(os.path.dirname(DB), 'music')
-MUSIC_TYPES = {'mp3': 'audio/mpeg', 'ogg': 'audio/ogg', 'oga': 'audio/ogg', 'opus': 'audio/ogg',
+SOUND_TYPES = {'mp3': 'audio/mpeg', 'ogg': 'audio/ogg', 'oga': 'audio/ogg', 'opus': 'audio/ogg',
                'm4a': 'audio/mp4', 'aac': 'audio/aac', 'wav': 'audio/wav', 'flac': 'audio/flac',
                'webm': 'audio/webm'}
 # Defaults; the same values are written to CFG_PATH on first run so you can edit them there.
@@ -30,10 +28,7 @@ DEFAULTS = {
     # و تا وقتی تایمر روشنه هر repeat_min دقیقه تکرار می‌شه
     # آدرس‌هایی که از بیرونِ این کامپیوتر فقط می‌تونن «ببینن» (مثلاً ['my-pc.tailnet-name.ts.net'])
     'remote_hosts': [],
-    # کنترلِ تایمر از گوشی روی وای‌فای (zk/phone.py): enabled=false یعنی پورت اصلاً باز نشود؛ تغییرش ری‌استارت می‌خواهد
-    'phone': {'enabled': True, 'port': 8766, 'ring_sec': 45},
     # یادآورِ جورنالِ شب (با دکمه‌ی حال روی گوشی)؛ at='' یعنی خاموش
-    'journal_remind': {'sound': '', 'urgency': 'normal', 'at': '21:30'},
     'long_run': {'sound': SND + 'alarm-clock-elapsed.oga', 'urgency': 'critical',
                  'work_min': 180, 'break_min': 60, 'repeat_min': 30},
     # یادآور بلوک/عادت منعطفِ ناتموم: برای قاعده‌هایی که «ترجیحاً قبل از ساعت» ندارن، همین ساعت (HH:MM)
@@ -63,7 +58,6 @@ DEFAULTS = {
 
 os.makedirs(os.path.dirname(DB), exist_ok=True)
 os.makedirs(os.path.dirname(CFG_PATH), exist_ok=True)
-os.makedirs(MUSIC_DIR, exist_ok=True)
 
 def merge_missing(cur, defaults):
     """کلیدهای جاافتاده را از defaults به cur اضافه می‌کند (تو در تو). مقدارهای تو و کلیدهای ناشناسِ تو دست‌نخورده می‌مانند.
@@ -100,9 +94,6 @@ def sync_cfg_file(path, defaults):
 
 sync_cfg_file(CFG_PATH, DEFAULTS)
 
-# معنویت: دفتر مطالعه‌ی شعر و متن (جدول کنار بقیه‌ی داده‌ها؛ بکاپ خودکار هم شاملش می‌شه). عکس‌ها در پوشه‌ی spirit کنار دیتابیس
-SPIRIT_DIR = os.path.join(os.path.dirname(DB), 'spirit')
-os.makedirs(SPIRIT_DIR, exist_ok=True)
 
 def cfg():
     c = json.loads(json.dumps(DEFAULTS))

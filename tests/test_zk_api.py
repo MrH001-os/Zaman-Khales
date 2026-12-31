@@ -51,6 +51,15 @@ class TestZkContract(unittest.TestCase):
         cls.got = run_probe(cls.srv.read_web('js/zk/'))
         with open(GOLDEN, encoding='utf-8') as f:
             cls.want = json.load(f)
+            # بخش «برنامه با AI» حذف شده
+            def strip(x):
+                if isinstance(x, dict):
+                    return {k: strip(v) for k, v in x.items() if k not in ('aiPack', 'aiParse', 'AI_SCHEMA')}
+                if isinstance(x, list):
+                    return [strip(v) for v in x if not (isinstance(v, str) and v.split(':')[0] in ('aiPack', 'aiParse', 'AI_SCHEMA'))]
+                return x
+            cls.want = strip(cls.want)
+            cls.got = strip(cls.got)
 
     def test_public_api_is_unchanged(self):
         self.assertEqual(self.got['api'], self.want['api'])

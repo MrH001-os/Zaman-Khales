@@ -22,42 +22,10 @@
   var PRESETS = [
     mk("forest", "جنگل شب", pal(["#101a15", "#172620", "#e4ebe5", "#8da396", "#26392f", "#1e2f27", "#8fc29b", "#d6b37a", "#a999d8", "#d97b73"])),
     mk("paper", "کاغذی گرم", pal(["#f2ede1", "#fffdf8", "#22262b", "#6b6f76", "#e2d8c4", "#ebe3d1", "#a8621f", "#2f6f68", "#7a5bd0", "#c94a4a"])),
-    mk("dusk", "غروب بنفش", pal(["#17131f", "#211b2c", "#ece6f2", "#a094b3", "#342b45", "#2a2238", "#c8a2e0", "#e8a98f", "#8fb4e0", "#e07d8a"])),
     mk("charcoal", "زغال و کهربا", pal(["#151515", "#1e1e1e", "#ebe6dd", "#9a948a", "#2c2b29", "#262523", "#e0a64a", "#7fb7a8", "#a79bd6", "#d9786c"])),
     mk("gray", "خاکستری مینیمال", pal(["#ecedef", "#f9fafa", "#25282c", "#70767d", "#dcdfe3", "#e2e5e8", "#5f8079", "#a8865a", "#7d73a8", "#c25b55"]), { r: 10 }),
-    mk("hud", "HUD آبی", pal(["#040d1a", "#071a30", "#eaf6ff", "#7fa6c9", "#2a4a6e", "#12304f", "#8fd0ff", "#6ee7d8", "#b79bff", "#ff8f8f"]),
-      { r: 2, glow: 80, br: true, motes: true, vg: true, grid: true }),
+    mk("ocean", "اقیانوس آرام", pal(["#e6f0f3", "#f6fafb", "#1f3239", "#62808a", "#cfe0e5", "#d8e7eb", "#3f8fa6", "#d1a76b", "#8d8fc9", "#d27b78"]), { r: 18 })
   ];
-  PRESETS[5].v.ln = "#cfeaff";
-  /* تم‌های آرامش‌بخش (به ترتیب: روشن‌ها، بعد تیره‌ها). همه با گردی زیاد، درخشش کم و جلوه‌های خیلی آهسته */
-  PRESETS.push(
-    mk("mist", "مه صبحگاهی", pal(["#e9efec", "#f7faf8", "#26332e", "#6a7d75", "#d3ddd8", "#dde6e1", "#5f9a86", "#c9a46b", "#8a86c4", "#cf7a72"]), { r: 18 }),
-    mk("ocean", "اقیانوس آرام", pal(["#e6f0f3", "#f6fafb", "#1f3239", "#62808a", "#cfe0e5", "#d8e7eb", "#3f8fa6", "#d1a76b", "#8d8fc9", "#d27b78"]), { r: 18 }),
-    mk("lavender", "اسطوخودوس", pal(["#efecf5", "#faf8fd", "#2b2838", "#75708a", "#ddd8ea", "#e4e0ef", "#8672c4", "#d2a07a", "#5d97a8", "#d0727f"]), { r: 18 }),
-    mk("blossom", "شکوفه‌ی هلو", pal(["#f6ece6", "#fffaf6", "#3a2a26", "#8a726a", "#ecdad1", "#f0e2da", "#d0806c", "#8aa88a", "#9a88b8", "#c9505a"]), { r: 20 }),
-    mk("olive", "ماسه و زیتون", pal(["#eeeadb", "#fbf9f0", "#2f3326", "#787d68", "#dcd8c3", "#e4e0cd", "#7d9150", "#c49a5c", "#7e8fb5", "#c8695c"]), { r: 16 }),
-    mk("starry", "شب پرستاره", pal(["#0b1220", "#121c2f", "#e6edf8", "#8b9bb8", "#1f2e47", "#172338", "#8fb4f0", "#e3c58f", "#b9a3e8", "#e58a8a"]),
-      { r: 16, glow: 15, vg: true, fx: [{ k: "stars", n: 70, sz: 3, sp: 2, c: ["#ffffff", "#bcd4ff"] }, { k: "meteor", n: 2, sz: 3, sp: 3, c: ["#ffffff", "#9fc3ff"] }] }),
-    mk("cabin", "کلبه‌ی چوبی", pal(["#1a1512", "#241d19", "#efe6dc", "#a39383", "#382d26", "#2e2520", "#d9a066", "#8fb59e", "#b39ddb", "#e0816f"]),
-      { r: 16, glow: 10, vg: true, fx: [{ k: "fire", n: 40, sz: 3, sp: 2, c: ["#ffcf70", "#ffa24a"] }] }),
-    mk("fogmount", "کوهستان مه‌آلود", pal(["#141a20", "#1c242c", "#e3eaf0", "#8fa0ae", "#2a3641", "#222c35", "#7fb5b0", "#d4b483", "#9aa5d8", "#dc8279"]),
-      { r: 16, fx: [{ k: "stars", n: 40, sz: 2, sp: 1, c: ["#dff3ff", "#b8d8e8"] }],
-        live: { mist: { on: true, n: 2, sz: 6, sp: 2, op: 30, c: "#c9d8e4", dir: "mix", pos: "low" } } }),
-    mk("aurora", "شفق قطبی", pal(["#091418", "#0f1f26", "#e3f3f0", "#84a5a6", "#1a3238", "#142a30", "#6fd8b8", "#e0c98f", "#a591e6", "#e48a8a"]),
-      { r: 16, glow: 25, vg: true, fx: [{ k: "stars", n: 50, sz: 3, sp: 2, c: ["#9ff5d6", "#b8a8ff"] }, { k: "meteor", n: 2, sz: 3, sp: 3, c: ["#9ff5d6", "#ffffff"] }] })
-  );
-
-  /* تم‌های ذهن‌خوان: شب با ماه و شفق و ستاره، و سپیده‌ی هلویی. همه‌ی جلوه‌های درخشان روشن‌اند و از پنل تم تک‌تک خاموش می‌شن */
-  PRESETS.push(
-    mk("zehn", "ذهن‌خوان (شب)", pal(["#0b1026", "#1a2050", "#ecebf8", "#a3a9d1", "#2c3468", "#151a3a", "#ffc15a", "#2fd6c6", "#a58bff", "#ff8f8f"]),
-      { r: 18, glow: 28, vg: true, tr: 38, fb: 10,
-        fx: [{ k: "stars", n: 120, sz: 3, sp: 2, c: ["#fff4d6", "#ffffff"] }, { k: "meteor", n: 2, sz: 3, sp: 3, c: ["#ffffff", "#9fc3ff"] }],
-        live: { moon: { on: true }, aurora: { on: true, c0: "#5b4bd6", c1: "#1fa9a0" }, shine: { on: true }, glint: { on: true }, breath: { on: true } } }),
-    mk("zehndawn", "ذهن‌خوان (سپیده)", pal(["#fdeedd", "#fffaf3", "#1d2b49", "#5f7090", "#e6d3c0", "#f3e3d2", "#e8643a", "#2f8f86", "#7a5bd0", "#c94a4a"]),
-      { r: 18, glow: 12, tr: 30, fb: 8,
-        live: { aurora: { on: true, op: 55, c0: "#ffb27a", c1: "#8ec0ff" }, shine: { on: true }, glint: { on: true }, breath: { on: true } } })
-  );
-
   var HEX = /^#[0-9a-f]{6}$/i, IMG = /^[0-9a-f]{40}\.(jpg|png|webp)$/;
   function num(x, lo, hi, d) { x = +x; return isFinite(x) ? Math.min(hi, Math.max(lo, x)) : d; }
   function newId() { return "c" + Date.now().toString(36) + Math.floor(Math.random() * 1e3).toString(36); }

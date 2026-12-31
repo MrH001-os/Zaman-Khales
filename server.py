@@ -11,7 +11,6 @@ from zk.alarms import alarm_loop
 from zk.backup import backup_loop
 from zk.config import PORT
 from zk.handler import H
-from zk import phone
 
 if __name__ == '__main__':
     try:
@@ -21,5 +20,4 @@ if __name__ == '__main__':
     store.DIRTY = time.time() if store.STATE else 0     # take one backup after every service start
     threading.Thread(target=alarm_loop, daemon=True).start()
     threading.Thread(target=backup_loop, daemon=True).start()
-    phone.start()      # کنترلِ گوشی روی وای‌فای (پورتِ جدا؛ اگه خاموش باشد کاری نمی‌کند)
     ThreadingHTTPServer(('127.0.0.1', PORT), H).serve_forever()

@@ -50,27 +50,6 @@ class TestHabitSubs(UITestCase):
         self.assertTrue(all(m['id'] for m in subs) and len({m['id'] for m in subs}) == 2)
         self.assertEqual(self.errors, [])
 
-    def test_editing_rule_keeps_sub_ids_so_history_stays_linked(self):
-        self.seed()
-        self.put({'flexDone': {'7|' + dk(-3): 1}, 'flexVals': {'7|' + dk(-3): {'p': 2}}})
-        pg = self.open('/calendar')
-        pg.click('[data-d="%s"]' % dk())
-        pg.click('[data-fe="7"]')
-        pg.wait_for_selector('#sbList .sbrow', timeout=3000)
-        self.assertEqual(pg.locator('#sbList .sbrow').count(), 2)
-        pg.fill('#sbList .sbrow:nth-child(1) .sbn', 'پلانک سنگین')
-        pg.click('#sbList .sbrow:nth-child(2) .sbx')                    # «شنا» حذف می‌شود
-        pg.click('[data-a="save"]')
-        s = self.wait_state(lambda s: len(s.get('flex') or []) == 2)    # نسخه‌ی قبلی بسته + نسخه‌ی تازه از امروز
-        new = [f for f in s['flex'] if not f.get('until')][0]
-        self.assertEqual(new['id'], 7)
-        self.assertEqual([(m['id'], m['name']) for m in new['subs']], [('p', 'پلانک سنگین')])
-        self.assertEqual(s['flexVals']['7|' + dk(-3)], {'p': 2})        # مقدارِ قبلی دست‌نخورده
-        # در تحلیل: اسمِ جدید، و حذف‌شده‌ها (شنا) با داده‌ی قدیمی‌شان هنوز هستند اگر مقداری داشته باشند
-        pg = self.open('/analysis')
-        pg.wait_for_selector('#hsubs svg', timeout=3000)
-        self.assertIn('پلانک سنگین', pg.inner_text('#hsubs'))
-        self.assertEqual(self.errors, [])
 
     def test_tick_then_enter_values_on_index(self):
         self.seed()
@@ -113,26 +92,7 @@ class TestHabitSubs(UITestCase):
         self.wait_state(lambda s: '7|' + dk() not in (s.get('flexDone') or {}))
         self.assertEqual(self.state()['flexVals']['7|' + dk()], {'p': 3})
 
-    def test_analysis_chart_shows_values(self):
-        self.seed()
-        vals = {'7|' + dk(-i): {'p': 1 + i * 0.5, 'r': 10 * (i + 1)} for i in (0, 2, 4, 6, 8)}
-        self.put({'flexVals': vals, 'flexDone': {k: 1 for k in vals}})
-        pg = self.open('/analysis')
-        pg.wait_for_selector('#hsubs svg', timeout=3000)
-        txt = pg.inner_text('#hsubs')
-        self.assertIn('ورزش', txt)
-        self.assertIn('پلانک', txt)
-        self.assertIn('شنا', txt)
-        self.assertEqual(pg.locator('#hsubs svg').count(), 2)
-        self.assertEqual(pg.locator('#hsubs svg circle').count(), 10)
-        pg.click('#hsubs [data-hr="90"]')
-        self.assertTrue(pg.is_visible('#hsubs .seg button.on[data-hr="90"]'))
-        self.assertEqual(self.errors, [])
 
-    def test_analysis_hint_when_no_subs(self):
-        pg = self.open('/analysis')
-        self.assertIn('زیرمتریک', pg.inner_text('#hsubs'))
-        self.assertEqual(pg.locator('#hsubs svg').count(), 0)
 
     def test_export_includes_values(self):
         self.seed()

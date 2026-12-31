@@ -48,13 +48,8 @@
               >☰ صفحه‌ها</button>
               <nav class="navpop" id="navPop" hidden>
                 <a href="/goals" title="اهداف و نوارها">🎯 اهداف</a>
-                <a href="/analysis" title="تحلیل داده‌ها">📊 تحلیل</a>
                 <a href="/plan" title="چیدمان روز: تکه‌های هدف‌ها روی ساعت">🗓 چیدمان</a>
-                <a href="/xp" title="سطح و XP">⚔️ XP</a>
-                <a href="/achievements" title="اهداف کامل‌شده و عادت‌های استریک‌دار">🏆 دستاوردها</a>
                 <a href="/calendar" title="تقویم">📅 تقویم</a>
-                <a href="/aiplan" title="برنامه‌ریزی روزهای آینده با هوش مصنوعی">🤖 برنامه با AI</a>
-                <a href="/phone" title="کنترل تایمر از گوشی روی وای‌فای">📱 گوشی</a>
                 <hr />
                 <button
               class="b-mini"
@@ -135,17 +130,6 @@
               <div class="clock" id="clock">00:00</div>
               <div class="grp" id="grp"></div>
               <div class="btnrow" id="ctl"></div>
-              <div class="zw" id="zw" aria-label="ذهن‌خوان">
-                <div class="zw-top">
-                  <span class="zw-k" id="zwK"></span>
-                  <span class="zw-dots" id="zwD"></span>
-                  <button type="button" class="zw-cfg" id="zwC" title="چی نشون داده بشه" aria-label="تنظیم نمایش ذهن‌خوان" aria-expanded="false">⋯</button>
-                </div>
-                <button type="button" class="zw-b" id="zwB" title="باز کردن ذهن‌خوان">
-                  <span class="zw-t" id="zwT"></span>
-                </button>
-                <div class="zw-menu" id="zwM"></div>
-              </div>
             </div>
           </div>
       </section>
@@ -465,9 +449,6 @@
     <!-- منوی دایره‌ای پاپ‌اپ‌ها؛ «همه‌ی کارت‌ها» از داخل index.js ثبت می‌شود -->
     <script src="/dock.js"></script>
     <script>
-      ZKDock.add({ id: "spirit", icon: "📖", label: "معنویت", key: "KeyS", order: 2, iframe: "/spirit?embed=1", msg: "spirit" });
-      ZKDock.add({ id: "journal", icon: "📝", label: "جورنال روزانه", key: "KeyJ", order: 3, iframe: "/journal?embed=1", msg: "journal" });
-      ZKDock.add({ id: "zehn", icon: "🧠", label: "ذهن‌خوان", key: "KeyZ", order: 3.5, iframe: "/zehn?embed=1", msg: "zehn" });
       ZKDock.add({ id: "dayplan", icon: "🗓️", label: "برنامه‌ی امروز", key: "KeyD", order: 3.2, iframe: "/dayplan?embed=1", msg: "dayplan" });
       ZKDock.add({
         id: "theme", icon: "🎨", label: "ظاهر و تم", key: "KeyT", order: 4,
@@ -478,7 +459,6 @@
     </script>
     <script src="/zk.js"></script>
     <script src="/index.js"></script>
-    <script src="/music.js"></script>
 
     <!-- اندازه‌ی آزادِ پنجره را در --avail می‌ریزد تا دایره‌ها بدون اسکرول جا شوند -->
     <script>

@@ -54,7 +54,7 @@ class Facade:
             object.__setattr__(self, name, value)
 
 
-PACKAGE_MODULES = ('config', 'db', 'store', 'flex', 'alarms', 'backup', 'media', 'spirit', 'journal', 'zehn', 'handler')
+PACKAGE_MODULES = ('config', 'db', 'store', 'flex', 'alarms', 'backup', 'media', 'handler')
 
 
 def load_server():
@@ -425,6 +425,13 @@ class TestGroupAlarmSettings(AlarmTestCase):
         st = self.st('w', at(8), long=45)
         self.assertEqual(self.kinds(st, at(8, 44)), [])
         self.assertEqual(self.kinds(st, at(8, 46)), ['long_run'])
+
+    def test_group_work_limit_is_also_the_repeat_interval(self):
+        st = self.st('w', at(8), long=45)
+        self.assertEqual(self.kinds(st, at(8, 46)), ['long_run'])
+        self.assertEqual(self.kinds(st, at(9, 20)), [])              # هنوز ۴۵ دقیقه‌ی بعدی نرسیده
+        self.assertEqual(self.kinds(st, at(9, 31)), ['long_run'])    # ۸:۴۵ + ۴۵
+        self.assertEqual(self.kinds(st, at(10, 16)), ['long_run'])   # و دوباره ۴۵ دقیقه بعد
 
     def test_group_break_limit_then_every_five_minutes(self):
         st = self.st('b', at(8), brk=15)

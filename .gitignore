@@ -1,17 +1,9 @@
-# Python
 __pycache__/
 *.pyc
-
-# تست‌ها
 tests/shots/
 tests/_parity_fixture.json
 
-# Android
-android/.gradle/
-android/.idea/
-android/local.properties
-android/build/
-android/app/build/
-
-# داده‌ی شخصی و کلید API (config.json)
+# داده‌ی شخصی و کلید API
 data/
+config.json
+*.db

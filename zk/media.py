@@ -1,7 +1,7 @@
 """تصویر زمینه‌ی تم و فهرست موسیقی."""
 import glob, os, time
 from . import store
-from .config import BG_DIR, MUSIC_DIR, MUSIC_TYPES
+from .config import BG_DIR
 from .db import lock
 
 # ---------------- theme background images ----------------
@@ -26,15 +26,3 @@ def bg_prune():
                 os.remove(f)
         except OSError:
             pass
-
-# ---------------- music ----------------
-# فهرست آهنگ‌ها (فقط فایل‌های مستقیمِ پوشه با پسوند مجاز)؛ مسیر پخش فقط از روی همین فهرست باز می‌شه، پس path traversal ممکن نیست
-def music_list():
-    out = []
-    try:
-        for n in os.listdir(MUSIC_DIR):
-            if '.' in n and n.rsplit('.', 1)[-1].lower() in MUSIC_TYPES and os.path.isfile(os.path.join(MUSIC_DIR, n)):
-                out.append(n)
-    except OSError:
-        pass
-    return sorted(out, key=str.lower)

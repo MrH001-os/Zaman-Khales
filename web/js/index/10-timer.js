@@ -128,6 +128,11 @@
     }
     /* اگه موقع کار زیرگروه انتخاب شده بود، پنجره‌ی نام‌گذاری با همون (پرکارترینشان) پر می‌شه */
     S.sessions.push({ id: id, a: a, b: b, sub: domSub(id), note: "" });
+    /* گروهِ «بدون زیرگروه» (✎ ویرایش گروه‌ها): پنجره‌ی «این جلسه چی بود؟» اصلاً باز نمی‌شود */
+    var lastW = null;
+    S.segs.forEach(function (g) { if (g.sid === id && g.t === "w") lastW = g; });
+    var lg = lastW && lastW.g ? S.groups.filter(function (z) { return z.n === lastW.g; })[0] : null;
+    if (lg && (lg.nosub !== undefined ? !!lg.nosub : lg.dir === "neutral")) return null;
     S.pending = id;
     return id;
   }

@@ -3,7 +3,7 @@ import datetime, os, subprocess, threading, time
 from time import sleep as _nap     # خواب واقعی (ماژولِ time در تست‌ها با ساعتِ جعلی عوض می‌شود)
 from urllib.parse import quote
 from . import store
-from .config import FALLBACK_SOUND, MUSIC_TYPES, PORT, cfg
+from .config import FALLBACK_SOUND, SOUND_TYPES, PORT, cfg
 from .db import lock
 from .flex import _counter_info, _counters_for, _fa, _flex_for, _flex_target, _flex_work, _hhmm
 
@@ -98,7 +98,7 @@ def sound_file(kind):
     snd = c['sound']
     if not os.path.exists(snd):
         snd = FALLBACK_SOUND
-    if not os.path.exists(snd) or snd.rsplit('.', 1)[-1].lower() not in MUSIC_TYPES:
+    if not os.path.exists(snd) or snd.rsplit('.', 1)[-1].lower() not in SOUND_TYPES:
         return None
     return snd
 
@@ -219,7 +219,6 @@ ACTIONS = {
     'long_run': [('here', 'هستم'), ('break', 'استراحت'), ('end', 'پایان')],
     'flex_remind': [('snooze30', '۳۰ دقیقه بعد')],
     'counter_remind': [('snooze30', '۳۰ دقیقه بعد')],
-    'journal_remind': [('mood:%d' % i, e) for i, e in enumerate(['😞', '😕', '😐', '🙂', '😄'], 1)],
 }
 QUIET = {}                # kind ← تا کی (ms) این نوع هشدار ساکت است («هستم» روی «هنوز اینجایی؟»)
 SNOOZED = []              # هشدارهای «بعداً»؛ {due, kind, title, body, ctx}. فقط در حافظه‌اند (با ری‌استارت پاک می‌شوند)
@@ -330,8 +329,10 @@ def tick_long(st, c, now):
     if _no_long(G):
         return          # مثلاً خواب: ۷ ساعت طول کشیدنش مهم نیست
     limit = (lr.get('work_min' if kind == 'w' else 'break_min') or 0) * 60000
+    rep = (lr.get('repeat_min') or 0) * 60000
     if kind == 'w' and _pos_min(G.get('long')):
         limit = _pos_min(G['long']) * 60000          # حدِ مخصوصِ این گروه (حتی اگه حدِ کلی خاموش باشد)
+        rep = limit                                  # تکرار هم به همین فاصله (نه repeat_min کلی)
     if kind == 'b' and _pos_min(G.get('brk')):
         return          # استراحتِ این گروه حدِ خودش را دارد (tick_group_break)
     if limit <= 0 or now - a < limit:
@@ -346,7 +347,6 @@ def tick_long(st, c, now):
                     return
         except (KeyError, TypeError):
             continue
-    rep = (lr.get('repeat_min') or 0) * 60000
     n = int((now - a - limit) // rep) if rep > 0 else 0
     h, m = divmod(int((now - a) // 60000), 60)
     dur = ('%d ساعت و ' % h if h else '') + '%d دقیقه' % m
@@ -360,25 +360,6 @@ def _task_group(st, t):
         if v and str(v).strip() in names:
             return str(v).strip()
     return ''
-
-def tick_journal(st, c, now):
-    """ساعتِ journal_remind.at اگه جورنالِ امروز هنوز نوشته نشده، یادآور (با دکمه‌ی حال) می‌رود."""
-    jr = c.get('journal_remind') or {}
-    at = _hhmm(jr.get('at'), None) if jr.get('at') else None
-    if at is None:
-        return
-    nowd = datetime.datetime.fromtimestamp(now / 1000.0)
-    secs = nowd.hour * 3600 + nowd.minute * 60 + nowd.second
-    if not 0 <= secs - at * 60 <= c['grace_sec']:
-        return
-    day = nowd.strftime('%Y-%m-%d')
-    try:
-        from .journal import jr_stats
-        if day in jr_stats()['days']:
-            return
-    except Exception:
-        pass
-    fire_once('jn:%s' % day, 'journal_remind', 'جورنال امروز', 'امروز چطور بود؟ حالت را بزن یا چند خط بنویس')
 
 def tick_group_break_if_free(st, now):
     """قاعده‌ی استراحتِ تسک/بلوک (bl) اولویت دارد؛ فقط اگه چنین قاعده‌ای برای این استراحت نیست، حدِ گروه کار می‌کند."""
@@ -467,7 +448,6 @@ def tick():
     tick_flex(st, c, now)
     tick_counters(st, c, now)
     tick_long(st, c, now)
-    tick_journal(st, c, now)
     tick_snoozed(now)
 
 

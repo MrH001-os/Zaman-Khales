@@ -5,48 +5,31 @@ from urllib.parse import parse_qs
 from urllib.parse import unquote
 from urllib.parse import urlparse
 from . import store
-from .config import BG_DIR, BG_MAX, BG_TYPES, MUSIC_DIR, MUSIC_TYPES, PORT, SPIRIT_DIR, WEB, cfg
+from .config import BG_DIR, BG_MAX, BG_TYPES, SOUND_TYPES, PORT, WEB, cfg
 from .db import lock
 from .store import MAX_SUBS, SUBSCRIBERS, _reap_subscribers, get_state, put_state
 from .alarms import ALARM, ALARM_LOCK, alarm_ack, alarm_ping, alarm_stop, notify, sound_file
 from .backup import backup_status, do_backup
-from .media import _img_ext, bg_prune, music_list
-from .spirit import SP_MAX_BODY, sp_list, sp_stats, sp_write
-from .journal import JR_MAX_BODY, jr_list, jr_stats, jr_write
-from .zehn import ZN_MAX_BODY, zn_get, zn_put
-from . import phone
+from .media import _img_ext, bg_prune
 
 # آدرس عمومی ← فایل داخل web/ (آدرس‌ها ثابت موندن، فقط جای فایل‌ها عوض شده)
 PAGES = {
     '/': 'pages/index.html', '/index.html': 'pages/index.html',
     '/alarm': 'pages/alarm.html', '/calendar': 'pages/calendar.html',
     '/goals': 'pages/goals.html', '/plan': 'pages/plan.html',
-    '/xp': 'pages/xp.html', '/analysis': 'pages/analysis.html', '/spirit': 'pages/spirit.html',
-    '/zk.js': 'js/zk/', '/theme.js': 'js/theme.js', '/music.js': 'js/music.js',
-    '/index.js': 'js/index/',
-    '/spirit.js': 'js/spirit.js',
+    '/zk.js': 'js/zk/', '/theme.js': 'js/theme.js', '/index.js': 'js/index/',
     '/dock.js': 'js/dock.js', '/dock.css': 'css/dock.css',
-    '/journal': 'pages/journal.html', '/journal.js': 'js/journal.js', '/journal.css': 'css/journal.css',
-    '/phone': 'pages/phone.html', '/phone.js': 'js/phone.js', '/phone.css': 'css/phone.css',
-    '/zehn': 'pages/zehn.html', '/zehn.js': 'js/zehn.js', '/zehn.css': 'css/zehn.css',
     '/dayplan': 'pages/dayplan.html', '/dayplan.js': 'js/dayplan.js', '/dayplan.css': 'css/dayplan.css',
-    '/index.css': 'css/index/', '/spirit.css': 'css/spirit.css',
-    '/fonts.css': 'css/fonts.css',
+    '/index.css': 'css/index/', '/fonts.css': 'css/fonts.css',
     '/alarm.css': 'css/alarm.css',
     '/alarm.js': 'js/alarm.js',
-    '/analysis.css': 'css/analysis.css',
-    '/analysis.js': 'js/analysis.js',
     '/calendar.css': 'css/calendar.css',
     '/calendar.js': 'js/calendar.js',
     '/goals.css': 'css/goals.css',
-    '/achievements': 'pages/achievements.html', '/achievements.js': 'js/achievements.js', '/achievements.css': 'css/achievements.css',
     '/goals.js': 'js/goals.js',
     '/goalweek.js': 'js/goalweek.js',
     '/plan.css': 'css/plan.css',
-    '/aiplan': 'pages/aiplan.html', '/aiplan.js': 'js/aiplan.js',
     '/plan.js': 'js/plan.js',
-    '/xp.css': 'css/xp.css',
-    '/xp.js': 'js/xp.js',
 }
 
 
@@ -144,37 +127,6 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, data, BG_TYPES[m.group(1)],
                               {'Cache-Control': 'private, max-age=31536000, immutable',
                                'X-Content-Type-Options': 'nosniff'})
-        if u.startswith('/music/'):
-            return self._music(unquote(u[7:]))
-        # معنویت: فهرست/آمار (فقط‌خواندنی، مثل بقیه) و عکس‌ها
-        if u == '/api/spirit/entries':
-            qs = parse_qs(urlparse(self.path).query)
-            body = sp_list((qs.get('q') or [''])[0].strip(), (qs.get('day') or [''])[0])
-            return self._send(200, json.dumps(body, ensure_ascii=False).encode('utf-8'), 'application/json')
-        if u == '/api/journal/entries':
-            q = (parse_qs(urlparse(self.path).query).get('q') or [''])[0].strip()
-            return self._send(200, json.dumps(jr_list(q), ensure_ascii=False).encode('utf-8'), 'application/json')
-        if u == '/api/journal/stats':
-            return self._send(200, json.dumps(jr_stats()).encode('utf-8'), 'application/json')
-        if u == '/api/phone':
-            # کدِ جفت‌کردن فقط به خودِ این کامپیوتر نشان داده می‌شود (نه remote_hosts)
-            if not self._local():
-                return self._send(403)
-            return self._send(200, json.dumps(phone.info()).encode('utf-8'), 'application/json')
-        if u == '/api/zehn':
-            return self._send(200, json.dumps(zn_get(), ensure_ascii=False).encode('utf-8'), 'application/json')
-        if u == '/api/spirit/stats':
-            return self._send(200, json.dumps(sp_stats()).encode('utf-8'), 'application/json')
-        m = re.fullmatch(r'/spirit/img/([0-9a-f]{32}\.(jpg|png|webp))', u)
-        if m:
-            try:
-                with open(os.path.join(SPIRIT_DIR, m.group(1)), 'rb') as f:
-                    data = f.read()
-            except OSError:
-                return self._send(404)
-            return self._send(200, data, BG_TYPES[m.group(2)],
-                              {'Cache-Control': 'private, max-age=31536000, immutable',
-                               'X-Content-Type-Options': 'nosniff'})
         if u == '/fonts/Vazirmatn.woff2':
             # فونت دودویی است و کش‌پذیر (برخلاف صفحه‌ها که no-store‌اند)؛ هر بار دانلودش بی‌معنی است
             try:
@@ -212,9 +164,6 @@ class H(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body.encode('utf-8'))
             return
-        if self.path == '/api/music':
-            return self._send(200, json.dumps({'dir': MUSIC_DIR, 'files': music_list()}, ensure_ascii=False).encode('utf-8'),
-                              'application/json')
         if self.path == '/api/backup':
             return self._send(200, json.dumps(backup_status()).encode('utf-8'), 'application/json')
         if self.path == '/api/subs':
@@ -233,12 +182,6 @@ class H(BaseHTTPRequestHandler):
 
     # PUT: نوشتن وضعیت (فقط با هدر X-ZK و Host درست)
     def do_PUT(self):
-        if self.path.startswith('/api/spirit/entries/'):
-            return self._spirit('PUT')
-        if self.path.startswith('/api/journal/entries/'):
-            return self._journal('PUT')
-        if self.path == '/api/zehn':
-            return self._zehn()
         # custom header + Host check: other websites can't write to this service
         if not self._local() or self.path not in ('/api/state', '/api/tasks') or self.headers.get('X-ZK') != '1':
             return self._send(403)
@@ -297,12 +240,6 @@ class H(BaseHTTPRequestHandler):
             except Exception as e:
                 return self._send(500, str(e).encode('utf-8'))
             return self._send(200, json.dumps(backup_status()).encode('utf-8'), 'application/json')
-        if u.path == '/api/phone/pin':
-            phone.new_pin()
-            return self._send(200, json.dumps(phone.info()).encode('utf-8'), 'application/json')
-        if u.path == '/api/phone/forget':
-            phone.forget_all()
-            return self._send(200, json.dumps(phone.info()).encode('utf-8'), 'application/json')
         if u.path == '/api/test':
             kind = (parse_qs(u.query).get('kind') or [''])[0]
             if kind not in ('task_start', 'task_end', 'break_end'):
@@ -334,8 +271,6 @@ class H(BaseHTTPRequestHandler):
             except OSError as e:
                 return self._send(500, str(e).encode('utf-8'))
             return self._send(200, json.dumps({'name': name}).encode('utf-8'), 'application/json')
-        if u.path == '/api/spirit/entries':
-            return self._spirit('POST')
         if u.path in ('/api/alarm/stop', '/api/alarm/ping'):
             try:
                 gen = int(parse_qs(u.query).get('gen', [''])[0])
@@ -355,134 +290,12 @@ class H(BaseHTTPRequestHandler):
         self._send(404)
 
     def do_DELETE(self):
-        if self.path.startswith('/api/spirit/entries/'):
-            return self._spirit('DELETE')
-        if self.path.startswith('/api/journal/entries/'):
-            return self._journal('DELETE')
         self._send(403)
 
     # نوشتنِ جورنال: مثل بقیه‌ی نوشتن‌ها فقط از Host محلی و با هدر X-ZK؛ کلید = تاریخِ همان روز
-    def _journal(self, method):
-        def out(code, obj):
-            return self._send(code, json.dumps(obj, ensure_ascii=False).encode('utf-8'), 'application/json')
-        if not self._local() or self.headers.get('X-ZK') != '1':
-            return self._send(403)
-        m = re.fullmatch(r'/api/journal/entries/(\d{4}-\d{2}-\d{2})', urlparse(self.path).path)
-        if not m:
-            return self._send(404)
-        d = {}
-        if method == 'PUT':
-            try:
-                n = int(self.headers.get('Content-Length', 0))
-            except ValueError:
-                return out(400, {'error': 'درخواست نامعتبر'})
-            if n <= 0 or n > JR_MAX_BODY:
-                return out(413, {'error': 'حجم درخواست زیاد است'})
-            try:
-                d = json.loads(self.rfile.read(n).decode('utf-8'))
-            except (ValueError, UnicodeDecodeError):
-                return out(400, {'error': 'JSON نامعتبر'})
-            if not isinstance(d, dict):
-                return out(400, {'error': 'درخواست نامعتبر'})
-        code, obj = jr_write(method, m.group(1), d)
-        return out(code, obj)
-
     # نوشتنِ ذهن‌خوان: کلِ وضعیت (اهداف + افکار) یک‌جا جایگزین می‌شود؛ مثل بقیه فقط از Host محلی و با هدر X-ZK
-    def _zehn(self):
-        def out(code, obj):
-            return self._send(code, json.dumps(obj, ensure_ascii=False).encode('utf-8'), 'application/json')
-        if not self._local() or self.headers.get('X-ZK') != '1':
-            return self._send(403)
-        try:
-            n = int(self.headers.get('Content-Length', 0))
-        except ValueError:
-            return out(400, {'error': 'درخواست نامعتبر'})
-        if n <= 0 or n > ZN_MAX_BODY:
-            return out(413, {'error': 'حجم درخواست زیاد است'})
-        try:
-            d = json.loads(self.rfile.read(n).decode('utf-8'))
-        except (ValueError, UnicodeDecodeError):
-            return out(400, {'error': 'JSON نامعتبر'})
-        code, obj = zn_put(d)
-        return out(code, obj)
-
     # نوشتنِ معنویت: مثل بقیه‌ی نوشتن‌ها فقط از Host محلی و با هدر X-ZK
-    def _spirit(self, method):
-        def out(code, obj):
-            return self._send(code, json.dumps(obj, ensure_ascii=False).encode('utf-8'), 'application/json')
-        if not self._local() or self.headers.get('X-ZK') != '1':
-            return self._send(403)
-        eid = None
-        if method != 'POST':
-            m = re.fullmatch(r'/api/spirit/entries/(\d+)', urlparse(self.path).path)
-            if not m:
-                return self._send(404)
-            eid = int(m.group(1))
-        d = {}
-        if method != 'DELETE':
-            try:
-                n = int(self.headers.get('Content-Length', 0))
-            except ValueError:
-                return out(400, {'error': 'درخواست نامعتبر'})
-            if n <= 0 or n > SP_MAX_BODY:
-                return out(413, {'error': 'حجم درخواست زیاد است'})
-            try:
-                d = json.loads(self.rfile.read(n).decode('utf-8'))
-            except (ValueError, UnicodeDecodeError):
-                return out(400, {'error': 'JSON نامعتبر'})
-            if not isinstance(d, dict):
-                return out(400, {'error': 'درخواست نامعتبر'})
-        try:
-            code, obj = sp_write(method, eid, d)
-        except (ValueError, OSError) as e:
-            return out(400, {'error': str(e)})
-        return out(code, obj)
-
     # پخش یک فایل موسیقی با پشتیبانی از Range (برای seek و پخش جریانی)
-    def _music(self, name):
-        if name not in music_list():
-            return self._send(404)
-        path = os.path.join(MUSIC_DIR, name)
-        ctype = MUSIC_TYPES[name.rsplit('.', 1)[-1].lower()]
-        try:
-            size = os.path.getsize(path)
-            f = open(path, 'rb')
-        except OSError:
-            return self._send(404)
-        with f:
-            a, b, code = 0, size - 1, 200
-            m = re.fullmatch(r'bytes=(\d*)-(\d*)', (self.headers.get('Range') or '').strip())
-            if m and (m.group(1) or m.group(2)):
-                if m.group(1):
-                    a = int(m.group(1))
-                    if m.group(2):
-                        b = min(size - 1, int(m.group(2)))
-                else:                              # bytes=-N : N بایتِ آخر
-                    a = max(0, size - int(m.group(2)))
-                if a > b or a >= size:
-                    return self._send(416, extra={'Content-Range': 'bytes */%d' % size})
-                code = 206
-            self.send_response(code)
-            self.send_header('Content-Type', ctype)
-            self.send_header('Accept-Ranges', 'bytes')
-            self.send_header('Content-Length', str(b - a + 1))
-            if code == 206:
-                self.send_header('Content-Range', 'bytes %d-%d/%d' % (a, b, size))
-            self.send_header('Cache-Control', 'private, max-age=3600')
-            self.send_header('X-Content-Type-Options', 'nosniff')
-            self.end_headers()
-            f.seek(a)
-            left = b - a + 1
-            try:
-                while left > 0:
-                    chunk = f.read(min(65536, left))
-                    if not chunk:
-                        break
-                    self.wfile.write(chunk)
-                    left -= len(chunk)
-            except (BrokenPipeError, ConnectionResetError, OSError):
-                pass                               # مرورگر seek کرد یا بست؛ طبیعیه
-
     # صدای هشدار برای پخش در خودِ صفحه؛ فقط فایلِ صدای تنظیم‌شده‌ی همان نوع هشدار (نه مسیر دلخواه)
     def _sound(self, kind):
         path = sound_file(kind)
@@ -494,7 +307,7 @@ class H(BaseHTTPRequestHandler):
         except OSError:
             return self._send(404)
         ext = path.rsplit('.', 1)[-1].lower()
-        return self._send(200, data, MUSIC_TYPES.get(ext, 'application/octet-stream'),
+        return self._send(200, data, SOUND_TYPES.get(ext, 'application/octet-stream'),
                           {'Cache-Control': 'private, max-age=3600', 'X-Content-Type-Options': 'nosniff'})
 
     def _stream(self, alarm=False):

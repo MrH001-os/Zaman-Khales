@@ -19,13 +19,33 @@
       ? p.filter(function (x) { return typeof x === "string"; })
       : [];
   }
+  /* کارتِ هدف‌هایی که برای آن روز تعهدشان بسته شده خودکار توی خلاصه‌ی امروز می‌آیند (autoKeys، هر رندر پر می‌شود)؛
+     کاربر با 📌 می‌تواند یکی را کنار بگذارد (state.ui.unpins) یا هر کارتِ دیگری را اضافه کند (state.ui.pins) */
+  var autoKeys = [];
+  function unpinsOf() {
+    var p = S.ui && S.ui.unpins;
+    return Array.isArray(p)
+      ? p.filter(function (x) { return typeof x === "string"; })
+      : [];
+  }
+  function isShown(k) {
+    return pinsOf().indexOf(k) >= 0 || (autoKeys.indexOf(k) >= 0 && unpinsOf().indexOf(k) < 0);
+  }
   function togglePin(k) {
     var p = pinsOf(),
-      i = p.indexOf(k);
-    if (i >= 0) p.splice(i, 1);
-    else p.push(k);
+      u = unpinsOf(),
+      auto = autoKeys.indexOf(k) >= 0,
+      was = isShown(k);
+    if (was) {
+      if (p.indexOf(k) >= 0) p.splice(p.indexOf(k), 1);
+      if (auto && u.indexOf(k) < 0) u.push(k);
+    } else {
+      if (u.indexOf(k) >= 0) u.splice(u.indexOf(k), 1);
+      if (!auto && p.indexOf(k) < 0) p.push(k);
+    }
     S.ui = S.ui || {};
     S.ui.pins = p;
+    S.ui.unpins = u;
     ZK.put("/api/tasks", { ui: S.ui }).catch(function () {
       alert("ذخیره‌سازی ناموفق بود؛ سرویس زمان خالص در حال اجراست؟");
     });
@@ -75,7 +95,7 @@
     });
     var h = secs.map(function (s) {
       return '<div class="ts-sec zp-sec">' + esc(s.t) + " <small>" + ZK.fa(s.l.length) + '</small></div><div class="zp-grid">' +
-        s.l.map(function (e) { return cardWrap(e.k, e.h, pins.indexOf(e.k) >= 0); }).join("") + "</div>";
+        s.l.map(function (e) { return cardWrap(e.k, e.h, isShown(e.k)); }).join("") + "</div>";
     }).join("") || '<div class="ts-empty">چیزی برای نمایش نیست.</div>';
     if (body._h !== h) {
       body._h = h;
@@ -118,6 +138,7 @@
     events.forEach(function (t) { ent.push({ k: "t" + t.id, tab: "task", sec: "رویدادها", h: tsItem(t, now) }); });
     habits.forEach(function (t) { ent.push({ k: "t" + t.id, tab: "habit", sec: "عادت‌ها", h: tsItem(t, now) }); });
 
+    autoKeys = [];
     var byId = {},
       goals = (S.goals || []).filter(function (g) { return g.deadline && g.show !== false; }),
       qs = 0,
@@ -135,6 +156,9 @@
         var P = future ? ZK.goalPlan(S, g, real, today) : ZK.goalPlan(S, g, now),
           F = ZK.forecast(P);
         if (future && P.picked) pickedGoals.push("g" + g.id);
+        /* فقط هدف‌هایی که برای این روز تعهدِ بیشتر از صفر بسته‌ای (تعهدِ ۰ یعنی «امروز نه») */
+        if (P.metrics.some(function (m) { return m.hasPick && m.pick > 0; }) ||
+          P.subjects.some(function (x) { return x.pick > 0; })) autoKeys.push("g" + g.id);
         hasPlan = true;
         qs += P.subjects.reduce(function (n, s) { return n + (s.plan == null ? s.quota : s.plan); }, 0); /* برنامه‌ی ساعتیِ امروز: تعهد، وگرنه سهمیه */
         if (P.isMetrics) {
@@ -190,6 +214,9 @@
     var pm = {}, pins = pinsOf();
     ent.forEach(function (e) { pm[e.k] = e; });
     var shown = pins.filter(function (k) { return pm[k]; });
+    autoKeys.forEach(function (k) {
+      if (pm[k] && isShown(k) && shown.indexOf(k) < 0) shown.push(k);
+    });
     /* روزِ آینده: رویدادها و هدف‌هایی که برای آن روز تعهد بسته‌ای همیشه توی خلاصه‌ی روز می‌آیند، سنجاق باشند یا نه */
     if (viewMode === "future") {
       events.forEach(function (t) {
@@ -212,7 +239,7 @@
           : "") +
         '<button type="button" class="b-mini" data-gotoday="1">برگشت به امروز</button></span></div>' + h;
     if (ph) h += ph;
-    else if (ent.length) h += '<div class="ts-empty">کارت‌ها رو با دکمه‌ی 🗂️ (بالا سمت چپ) باز کن و سنجاق کن تا اینجا بیان.</div>';
+    else if (ent.length) h += '<div class="ts-empty">برای این روز تعهدی نبسته‌ای؛ کارت‌ها رو با دکمه‌ی 🗂️ (بالا سمت چپ) باز کن و سنجاق کن تا اینجا بیان.</div>';
     else h += '<div class="ts-empty">' + (viewMode === "live" ? "امروز" : "در این روز") + ' تسک یا رویدادی نداری. از 📅 تقویم اضافه کن.</div>';
 
     if (!typingIn(el) && el._h !== h) {
