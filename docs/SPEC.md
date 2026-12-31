@@ -258,7 +258,7 @@ Group fields: `n` name (the identifier), `c` colour, `dir` `"neutral"` or `"down
 | `theme` | `{id, custom:[theme]}` |
 | `clog` | append-only log of count metric changes `[{t, g, m, mn, u, d, v, dv}]` |
 
-Pending snoozes (due time, kind, title, text and, for "break over", which break) are stored with the app data, so they survive a restart **[D29]**. The unused `xp` key is dropped **[D26]**.
+Pending snoozes (due time, kind, title, text and, for "break over", which break) are stored with the app data, so they survive a restart **[D29]**. Pending wake-up re-rings (due time and ring number) are stored the same way **[D41]**. The unused `xp` key is dropped **[D26]**.
 
 ### 3.3 Reading, writing and live updates (`zk/handler.py`, `zk/store.py`, `zk/15-sync.js`)
 
@@ -288,7 +288,7 @@ This describes the current web implementation. `POST /api/alarm/*` also needs a 
 New in the rebuild: the current app has only the Markdown report (4.11), theme files and database backups.
 
 - The user can export the app's data to a file and import it again, on Linux and on Android, for backup and for moving between devices.
-- The export holds the whole state document (3.2), including history, the theme background images it refers to, and the settings (`config.json`). It does **not** hold pending snoozes **[D40]**.
+- The export holds the whole state document (3.2), including history, the theme background images it refers to, and the settings (`config.json`). It does **not** hold pending snoozes **[D40]** or wake-up re-rings.
 - Import **replaces** all data and settings; it does not merge. The app first asks for confirmation, then makes an automatic backup of the current data, then replaces it **[D39]**.
 - Only files written by the new app are imported. Files and databases of the old app are not.
 - Items in a file that cannot be read are skipped and logged **[D7]**.
@@ -551,7 +551,7 @@ Current sources: `zk/alarms.py` (rules and delivery), `web/js/index/16-alarm-ove
 |---|---|
 | `long_run.work_min` / `break_min` / `repeat_min` | 180 / 60 / 30 (0 = off) |
 | `flex_remind_at`, `counter_remind_at` | `"21:00"` |
-| `alarm.max_sec` | 120 (0 = until stopped) |
+| `alarm.max_sec` | 120 (0 = until stopped); all alarms except the wake-up alarm **[D41]** |
 | `alarm.snooze_min` | 10 **[D29]** |
 | `alarm.page_gone_sec` | 6 |
 | `alarm.open_page_if_closed` | true |
@@ -570,7 +570,7 @@ Current sources: `zk/alarms.py` (rules and delivery), `web/js/index/16-alarm-ove
    - A new one replaces the ringing one.
    - It shows title, text, elapsed time and the buttons **Stop** and **Snooze** **[D25]**, and loops the sound.
    - **Only one sound source plays at any time [D12]**: once an open screen takes over the sound, the background player stops; a screen opened while the background player rings must not add a second sound.
-   - Stop and Snooze close it on every screen. It also ends at `max_sec` or when replaced.
+   - Stop and Snooze close it on every screen. It also ends at `max_sec` (the wake-up alarm: after 10 minutes, see below) or when replaced.
 3. **Other urgency → notice** with one short sound (none if `sound` is empty).
 
 How the current Linux app delivers a ringing alarm (the mechanism may differ in the rebuild):
@@ -587,6 +587,13 @@ Example: "task end" rings at 11:00, Snooze at 11:01 → it rings again at 11:11.
 - **Break repeats are held back [D37]**: from Snooze until the snoozed alarm is due, no other "break over" alarm (task, block or group limit) rings for that break. Repeats continue after the snoozed ring. Example: break alarm at 10:10, Snooze at 10:11 → nothing at 10:13, 10:16 or 10:19; it rings at 10:21, then at 10:24, 10:27, …
 - **Break ended [D38]**: a snoozed "break over" alarm is dropped if that break is no longer running.
 - **App closed [D38]**: a snooze that came due while the app or device was off rings at the next start, however late (the grace period does not apply). The only exception is an ended break.
+
+**Wake-up alarm [D41]**: the end alarm of a sleep habit (a fixed habit marked "this is sleep").
+- Each ring lasts 10 minutes; `alarm.max_sec` does not apply.
+- If neither Stop nor Snooze is pressed, it rings again 10 minutes after the ring ends, at most **3 rings in total**.
+- Stop ends it, with no further rings. Snooze works as for any alarm (`alarm.snooze_min`).
+
+Example: sleep ends at 07:00, nothing pressed → rings 07:00–07:10, 07:20–07:30, 07:40–07:50, then no more.
 
 There is no "quiet for an hour", no other action button and no alert feed **[D25]**.
 
@@ -606,7 +613,7 @@ A key prevents repeats (kind, item, time or repeat number). "Within grace" below
 | Counter reminder | at `counter_remind_at`; counters not done and today below quota, one combined message with Persian digits | «سهمیه‌ی امروز» or «هنوز N سهمیه مونده» | `counter_remind` |
 | Are you still there? | running segment longer than the limit | «هنوز اینجایی؟» | `long_run` |
 
-Examples: a task 09:00–11:00 alarms at 11:00, whether 100 or 60 minutes of work were done. A sleep habit 23:00–07:00 alarms at 23:00 (unless work is running) and always at 07:00, so it wakes the user. Completion, the 80 % rule and streaks (4.6) have no effect on this alarm.
+Examples: a task 09:00–11:00 alarms at 11:00, whether 100 or 60 minutes of work were done. A sleep habit 23:00–07:00 alarms at 23:00 (unless work is running) and always at 07:00, with the wake-up behaviour of 5.2 **[D41]**. Completion, the 80 % rule and streaks (4.6) have no effect on this alarm.
 
 **Break over (task or block).** The break started at `a`. Take the latest-started task with `start <= a < end`; **events [D5] and fixed habits [D31] are ignored**. If there is none, take the flex block of `cur.fid`. If the chosen one has `bl > 0`, fire at `a + bl`, then every `break_repeat_sec`, **at most `break_repeat_max` alarms in total** (10 = the first and 9 repeats) **[D16]**. First text: "break k of bn is over" or "this break is outside the allowance" (`k` = 1 + earlier breaks in the task window, or of this block today). Later: "you are still on break".
 
@@ -704,6 +711,7 @@ The owner's answers to the questions raised about the code. "Change" means the c
 | 38 | Drop a snoozed break alarm if the break has ended; a snooze due while the app was closed still rings | change | 5.2 |
 | 39 | Import replaces all data, after confirmation and an automatic backup | new | 3.5 |
 | 40 | Export includes settings, not pending snoozes | new | 3.5 |
+| 41 | The wake-up alarm rings 10 minutes; without Stop or Snooze it rings again 10 minutes later, 3 rings in total. Other alarms keep `alarm.max_sec` | change | 5.1, 5.2 |
 
 **D17, test to correct**: `test_summary_box_shows_the_commitment_of_the_selected_future_day` (`tests/test_ui_dayplan.py`) must accept the message «برای این روز تعهدی نبسته‌ای» on a day without commitments. The test itself has not been changed.
 
@@ -717,11 +725,16 @@ The simplest behaviour was chosen for these minor points. None of them blocks ph
 2. `break_repeat_max` counts automatic break alarms that actually rang. Held-back repeats and snoozed rings do not count.
 3. A break has ended when that break segment is no longer running. A later break is a different one.
 4. If several snoozes are overdue at start, they are raised in due order. As usual a new alarm replaces the ringing one, so the last one keeps ringing; each still shows its notification.
-5. An alarm that stops by itself (`max_sec`) is not snoozed. This includes the wake-up alarm of a sleep habit: it has no special rule and stops after `max_sec` (120 s by default).
+5. An alarm other than the wake-up alarm that stops by itself (`max_sec`) does not ring again.
+6. "10 minutes later" is counted from the end of the previous ring.
+7. A Snooze starts a new series: the snoozed ring is again ring 1 of 3.
+8. The wake-up durations (10 minutes, 10 minutes, 3 rings) are fixed, not settings.
+9. A wake-up ring replaced by another alarm before its 10 minutes are over counts as unanswered; it rings again 10 minutes after it was replaced.
+10. A wake-up re-ring that came due while the app or device was off rings at the next start, like a snooze (D38).
 
 **Export and import**
 
-6. If the backup fails or the file cannot be read, nothing is replaced. Unreadable single items are skipped (D7).
-7. The backup made before an import holds the same content as an export.
-8. Import clears pending snoozes.
-9. An imported sound path that does not exist on this device falls back to the default sound (5.1).
+11. If the backup fails or the file cannot be read, nothing is replaced. Unreadable single items are skipped (D7).
+12. The backup made before an import holds the same content as an export.
+13. Import clears pending snoozes and wake-up re-rings.
+14. An imported sound path that does not exist on this device falls back to the default sound (5.1).
