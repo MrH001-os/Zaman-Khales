@@ -45,6 +45,8 @@ jobs:
       - run: flutter analyze
       - run: flutter test
         working-directory: app
+      - run: dart test
+        working-directory: packages/zk_core
 
       - name: Build the debug APK
         working-directory: app

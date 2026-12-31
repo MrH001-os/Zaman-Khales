@@ -23,6 +23,15 @@ class MainActivity : FlutterActivity() {
                             AlarmScheduler.schedule(this, System.currentTimeMillis() + minutes * 60_000L)
                             result.success(null)
                         }
+                        "scheduleAt" -> {
+                            AlarmScheduler.schedule(this, call.arguments as Long)
+                            result.success(null)
+                        }
+                        "confirmAppLaunch" -> {
+                            store.appLaunchConfirmed = call.arguments as Boolean
+                            store.log("app launch setting confirmed by user: ${store.appLaunchConfirmed}")
+                            result.success(null)
+                        }
                         "cancel" -> {
                             AlarmScheduler.cancel(this)
                             result.success(null)
@@ -50,6 +59,8 @@ class MainActivity : FlutterActivity() {
         "notifications" to Permissions.notifications(this),
         "exactAlarms" to Permissions.exactAlarms(this),
         "fullScreen" to Permissions.fullScreen(this),
+        // Null on phones that do not have the setting.
+        "appLaunch" to store.appLaunchConfirmed.takeIf { AppLaunch.required },
         "due" to store.due.takeIf { it != 0L }?.let { AlarmStore.format(it) },
         "log" to store.log,
     )
@@ -70,6 +81,7 @@ class MainActivity : FlutterActivity() {
                 startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, app))
             "fullScreen" ->
                 startActivity(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, app))
+            "appLaunch" -> AppLaunch.openSettings(this)
             "appSettings" ->
                 startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app))
         }

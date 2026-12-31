@@ -23,6 +23,11 @@ object Permissions {
             .isIgnoringBatteryOptimizations(context.packageName)
         return "permissions: notifications=${notifications(context)} " +
             "exactAlarms=${exactAlarms(context)} fullScreen=${fullScreen(context)} " +
-            "batteryUnrestricted=$unrestricted"
+            "batteryUnrestricted=$unrestricted" +
+            if (AppLaunch.required) {
+                " appLaunchConfirmed=${AlarmStore(context).appLaunchConfirmed}"
+            } else {
+                ""
+            }
     }
 }

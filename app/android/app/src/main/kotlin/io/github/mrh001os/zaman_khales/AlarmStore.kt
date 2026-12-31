@@ -18,6 +18,13 @@ class AlarmStore(context: Context) {
             prefs.edit().putLong("due", value).commit()
         }
 
+    /** The user's word that the Honor/Huawei App launch setting is done. */
+    var appLaunchConfirmed: Boolean
+        get() = prefs.getBoolean("appLaunchConfirmed", false)
+        set(value) {
+            prefs.edit().putBoolean("appLaunchConfirmed", value).commit()
+        }
+
     val log: String
         get() = prefs.getString("log", "")!!
 
