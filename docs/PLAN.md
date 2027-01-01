@@ -4,6 +4,47 @@ Status: **approved**. Work goes one step at a time: after each step it stops for
 
 This plan rebuilds the app described in [SPEC.md](SPEC.md) with Flutter (Kotlin for Android alarms) for Android and Linux. It works fully offline, starts with an empty database and imports nothing from the old app. Work is committed and pushed to `Rebuild` only.
 
+## Current status (2026-12-31)
+
+### Done
+
+| Step | State |
+|---|---|
+| 1a skeleton and CI | Checked on the phone |
+| 1b alarm spike | Checked on the phone, including reboot without unlocking, with Honor "App launch" set to manual |
+| 1c alarm rules in `zk_core` | Automated tests pass |
+| 1d database, Android alarms, plain screens | Pushed (`85d4515`, build 4), automated tests pass. **Not checked on the phone** |
+
+### To test on the phone
+
+Install build 4 or later. Updating from build 3 drops a pending build 3 test alarm, so set new ones. For tests 1 to 6 and 8, close the app and lock the screen.
+
+| # | Do this | Expected |
+|---|---|---|
+| 1 | Add a task starting in 2 minutes and ending in 4 | Notification at the start, full-screen ring at the end |
+| 2 | Tap «تعویق» on that ring | Rings again 10 minutes later |
+| 3 | Snooze again, restart the phone, do not unlock | The snooze still rings |
+| 4 | Give a group a 1-minute break limit, start the timer, take a break | "Break over" after 1 minute, then every 5 |
+| 5 | Set "are you still there?" after work to 2 minutes, start the timer | Rings after 2 minutes |
+| 6 | Add a sleep habit ending in 3 minutes and ignore it | 3 rings of 10 minutes, 10 minutes apart |
+| 7 | Set a test alarm 5 minutes ahead, install the same APK again, do not open the app | It rings; the log shows `rescheduled after MY_PACKAGE_REPLACED` |
+| 8 | Set a test alarm for tomorrow morning with the time picker (repeat of the build 3 overnight test) | Rings on time, full screen |
+
+Also tap «باز کردن تنظیمات» on the App launch card and note which page opens. Afterwards send the **Copy log** text.
+
+### Open issues
+
+- No result yet for the build 3 overnight test.
+- Rebuilding the alarm list while the app is closed has not run on a device. Look for `error in list rebuild` in the log. If it fails, computed alarms run out about 48 hours after the app was last opened.
+- Before the first unlock after a restart, snoozing a "break over" alarm may not hold back its other repeats.
+- Snooze and wake-up re-ring timing exist in Kotlin as well as in `zk_core` (they must work before the first unlock). This departs from section 1.
+- A new database has two starter groups, «درس» and «پروژه». The owner may want it fully empty.
+- Groups cannot be deleted, and a whole weekly repeat cannot be edited (delete and add it again).
+
+### Next step
+
+Get the test results above and fix what fails. Then **1e**: Linux daemon, ringing screen and install script. Do not start it before the owner replies.
+
 ## 1. Structure
 
 ```
