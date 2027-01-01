@@ -11,6 +11,8 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.1.0
+  zk_core:
+  zk_data:
 
 dev_dependencies:
   flutter_test:

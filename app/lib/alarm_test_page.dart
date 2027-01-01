@@ -1,15 +1,9 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:zk_data/zk_data.dart';
 
 import 'alarm_log_page.dart';
-
-const buildNumber = String.fromEnvironment(
-  'BUILD_NUMBER',
-  defaultValue: 'local',
-);
-
-const alarmChannel = MethodChannel('zk/alarm');
+import 'app_model.dart';
+import 'format.dart';
 
 /// The first moment after [now] at which the clock shows [time].
 DateTime nextTimeOfDay(TimeOfDay time, DateTime now) {
@@ -19,9 +13,11 @@ DateTime nextTimeOfDay(TimeOfDay time, DateTime now) {
       : DateTime(now.year, now.month, now.day + 1, time.hour, time.minute);
 }
 
-/// Temporary screen for the alarm spike (plan step 1b).
+/// Permissions, the test alarm and the alarm log.
 class AlarmTestPage extends StatefulWidget {
-  const AlarmTestPage({super.key});
+  const AlarmTestPage({super.key, required this.model});
+
+  final AppModel model;
 
   @override
   State<AlarmTestPage> createState() => _AlarmTestPageState();
@@ -45,7 +41,7 @@ class _AlarmTestPageState extends State<AlarmTestPage> {
   }
 
   Future<void> _refresh() async {
-    if (defaultTargetPlatform != TargetPlatform.android) return;
+    if (!hasAndroidAlarms) return;
     final status = await alarmChannel.invokeMapMethod<String, Object?>(
       'status',
     );
@@ -54,6 +50,16 @@ class _AlarmTestPageState extends State<AlarmTestPage> {
 
   Future<void> _call(String method, [Object? argument]) async {
     await alarmChannel.invokeMethod<void>(method, argument);
+    await _refresh();
+  }
+
+  Future<void> _setTest(DateTime due) async {
+    await widget.model.setTestAlarm(due);
+    await _refresh();
+  }
+
+  Future<void> _cancelTest() async {
+    await widget.model.change((db) => db.removeTestAlarms());
     await _refresh();
   }
 
@@ -67,10 +73,7 @@ class _AlarmTestPageState extends State<AlarmTestPage> {
       ),
     );
     if (picked == null) return;
-    await _call(
-      'scheduleAt',
-      nextTimeOfDay(picked, DateTime.now()).millisecondsSinceEpoch,
-    );
+    await _setTest(nextTimeOfDay(picked, DateTime.now()));
   }
 
   Widget _appLaunchStep(bool confirmed) {
@@ -135,9 +138,10 @@ class _AlarmTestPageState extends State<AlarmTestPage> {
   @override
   Widget build(BuildContext context) {
     final status = _status;
+    final test = widget.model.testAlarm;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('آزمایش آلارم · ساخت $buildNumber'),
+        title: const Text('اجازه‌ها و آزمایش · ساخت $buildNumber'),
         actions: [
           IconButton(
             onPressed: _refresh,
@@ -170,7 +174,9 @@ class _AlarmTestPageState extends State<AlarmTestPage> {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: FilledButton(
-                      onPressed: () => _call('schedule', minutes),
+                      onPressed: () => _setTest(
+                        DateTime.now().add(Duration(minutes: minutes)),
+                      ),
                       child: Text(label),
                     ),
                   ),
@@ -179,14 +185,15 @@ class _AlarmTestPageState extends State<AlarmTestPage> {
                   child: const Text('آلارم در ساعت دلخواه'),
                 ),
                 TextButton(
-                  onPressed: () => _call('cancel'),
-                  child: const Text('لغو آلارم'),
+                  onPressed: _cancelTest,
+                  child: const Text('لغو آلارم آزمایشی'),
                 ),
                 ListTile(
                   title: Text(
-                    status['due'] == null
-                        ? 'آلارمی در انتظار نیست'
-                        : 'آلارم بعدی: ${status['due']}',
+                    test == null
+                        ? 'آلارم آزمایشی در انتظار نیست'
+                        : 'آلارم آزمایشی: '
+                              '${formatTime(test.at)}',
                   ),
                 ),
                 const Divider(),

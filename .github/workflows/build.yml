@@ -47,6 +47,12 @@ jobs:
         working-directory: app
       - run: dart test
         working-directory: packages/zk_core
+      - run: dart test
+        working-directory: packages/zk_data
+
+      - name: Kotlin unit tests
+        working-directory: app
+        run: flutter build apk --config-only && ./android/gradlew -p android testDebugUnitTest
 
       - name: Build the debug APK
         working-directory: app

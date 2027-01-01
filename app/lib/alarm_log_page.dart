@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'alarm_test_page.dart';
+import 'app_model.dart';
 
 class AlarmLogPage extends StatefulWidget {
   const AlarmLogPage({super.key});

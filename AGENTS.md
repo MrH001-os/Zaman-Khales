@@ -22,5 +22,7 @@ that the user confirms. Keep this step and the alarm log screen.
     flutter analyze
     (cd app && flutter test)
     (cd packages/zk_core && dart test)
+    (cd packages/zk_data && dart test)
+    (cd app && flutter build apk --config-only && ./android/gradlew -p android testDebugUnitTest)
 
 CI pins the Flutter version in `.github/workflows/build.yml`.
